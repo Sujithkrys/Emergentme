@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #0f172a;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --chrome: #d4d5d8; /* top bar grey on Home */
+  --accent: #006be8; /* primary blue (Share, active nav) */
+  --credit-bg: #fde68a;
+  --credit-fg: #1f2937;
+  --bubble: #e8f0fb; /* user chat bubble */
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-chrome: var(--chrome);
+  --color-accent: var(--accent);
+  --color-credit: var(--credit-bg);
+  --color-bubble: var(--bubble);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+/* Faint grid + soft blue glow used behind the Home page */
+.bg-studio-grid {
+  background-color: #fff;
+  background-image:
+    radial-gradient(60% 45% at 50% 18%, rgba(199, 210, 254, 0.45), transparent 70%),
+    radial-gradient(40% 40% at 95% 85%, rgba(186, 230, 253, 0.35), transparent 70%),
+    linear-gradient(to right, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+  background-size: auto, auto, 70px 70px, 70px 70px;
+}
+
+/* Dotted canvas background used in the project canvas panel */
+.bg-canvas-dots {
+  background-color: #fff;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.06) 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+
+/* Sky gradient top bar used inside a project tab */
+.bg-sky-chrome {
+  background: linear-gradient(100deg, #3b82f6 0%, #93c5fd 40%, #bfdbfe 70%, #60a5fa 100%);
+}
+
+/* Thin scrollbars */
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #c7c9cf transparent;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
