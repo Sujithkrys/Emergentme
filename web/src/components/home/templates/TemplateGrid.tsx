@@ -21,9 +21,9 @@ function layoutFor(templates: Template[]): Layout {
 
 const GRID: Record<Layout, string> = {
   masonry:
-    "grid-flow-row-dense grid-cols-4 auto-rows-[260px] lg:grid-cols-8 lg:auto-rows-[395px]",
+    "grid-flow-row-dense grid-cols-4 auto-rows-[208px] lg:grid-cols-8 lg:auto-rows-[316px]",
   landscape: "grid-cols-2 lg:grid-cols-4",
-  portrait: "grid-cols-3 auto-rows-[340px] lg:grid-cols-6 lg:auto-rows-[395px]",
+  portrait: "grid-cols-3 auto-rows-[272px] lg:grid-cols-6 lg:auto-rows-[316px]",
 };
 
 interface Props {
@@ -37,7 +37,7 @@ export default function TemplateGrid({ templates, savedIds, onToggleSave, onUse 
   const layout = layoutFor(templates);
 
   return (
-    <div className={clsx("grid gap-[10px] px-[10px]", GRID[layout])}>
+    <div className={clsx("grid gap-[8px] px-[8px]", GRID[layout])}>
       {templates.map((tpl) => {
         const wide = tpl.span === 3;
         return (

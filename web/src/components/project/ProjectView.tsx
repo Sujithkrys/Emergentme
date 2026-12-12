@@ -59,7 +59,7 @@ export default function ProjectView({ project, onChange }: Props) {
   if (!canvasOpen) {
     return (
       <div className="relative flex h-full justify-center bg-[#fafafa]">
-        <div className="h-full w-full max-w-[960px]">
+        <div className="h-full w-full max-w-[768px]">
           <DirectorChat
             key="wide"
             project={project}
@@ -69,7 +69,7 @@ export default function ProjectView({ project, onChange }: Props) {
             onOpenVideo={() => openCanvas("video")}
           />
         </div>
-        <div className="absolute right-[24px] top-[30px]">
+        <div className="absolute right-[19.2px] top-[24px]">
           <CanvasNavCard
             title={project.title}
             highlighted={project.videos.length ? "video" : "script"}
@@ -82,7 +82,7 @@ export default function ProjectView({ project, onChange }: Props) {
 
   return (
     <div className="flex h-full bg-[#fafafa]">
-      <div className="h-full w-[670px] shrink-0 border-r border-line/70">
+      <div className="h-full w-[536px] shrink-0 border-r border-line/70">
         <DirectorChat
           key="compact"
           project={project}

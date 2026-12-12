@@ -31,49 +31,49 @@ const MY_VIDEOS: MyVideo[] = Array.from({ length: MY_VIDEOS_COUNT }, (_, i) => {
 
 export default function MyVideos() {
   return (
-    <div className="pt-[50px]">
-      <header className="px-[30px]">
-        <h2 className="text-[20px] font-medium leading-7 text-zinc-900">My videos</h2>
-        <p className="mt-[7px] text-[17px] leading-6 text-zinc-500">
+    <div className="pt-[40px]">
+      <header className="px-[24px]">
+        <h2 className="text-[16px] font-medium leading-7 text-zinc-900">My videos</h2>
+        <p className="mt-[5.6px] text-[13.6px] leading-6 text-zinc-500">
           Everything you have generated, newest first
         </p>
       </header>
 
       {MY_VIDEOS.length === 0 ? (
-        <div className="mx-[10px] mt-8 flex flex-col items-center justify-center rounded-[14px] border border-dashed border-zinc-300 bg-white/60 py-20 text-center">
+        <div className="mx-[8px] mt-8 flex flex-col items-center justify-center rounded-[11.2px] border border-dashed border-zinc-300 bg-white/60 py-20 text-center">
           <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-zinc-100 text-zinc-500">
-            <Film size={22} />
+            <Film size={17.6} />
           </span>
-          <p className="mt-4 text-[17px] font-medium text-zinc-900">No videos yet</p>
-          <p className="mt-1 text-[15px] text-zinc-500">
+          <p className="mt-4 text-[13.6px] font-medium text-zinc-900">No videos yet</p>
+          <p className="mt-1 text-[12px] text-zinc-500">
             Pick a template or describe your idea to make your first video.
           </p>
         </div>
       ) : (
-        <ul className="mt-8 grid grid-cols-3 gap-[10px] px-[10px] lg:grid-cols-6">
+        <ul className="mt-8 grid grid-cols-3 gap-[8px] px-[8px] lg:grid-cols-6">
           {MY_VIDEOS.map((v) => (
             <li key={v.id}>
               <button type="button" className="group block w-full text-left">
-                <div className="relative aspect-[9/16] overflow-hidden rounded-[10px] bg-zinc-200">
+                <div className="relative aspect-[9/16] overflow-hidden rounded-[8px] bg-zinc-200">
                   <div className="absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-[1.04]">
                     <MediaPlaceholder media={v.media} labelSize="md" className="h-full w-full" />
                   </div>
                   <span className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-200 group-hover:opacity-100">
                     <span className="flex h-14 w-14 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-md">
-                      <Play size={22} className="ml-0.5 fill-white" />
+                      <Play size={17.6} className="ml-0.5 fill-white" />
                     </span>
                   </span>
-                  <span className="absolute bottom-2.5 right-2.5 rounded-md bg-black/55 px-1.5 py-0.5 text-[12px] font-medium tabular-nums text-white backdrop-blur">
+                  <span className="absolute bottom-2.5 right-2.5 rounded-md bg-black/55 px-1.5 py-0.5 text-[9.6px] font-medium tabular-nums text-white backdrop-blur">
                     {v.durationLabel}
                   </span>
-                  <span className="absolute left-2.5 top-2.5 rounded-md bg-white/85 px-1.5 py-0.5 text-[12px] font-medium text-zinc-800">
+                  <span className="absolute left-2.5 top-2.5 rounded-md bg-white/85 px-1.5 py-0.5 text-[9.6px] font-medium text-zinc-800">
                     {v.resolution}
                   </span>
                 </div>
-                <p className="mt-2.5 truncate px-0.5 text-[15px] font-medium text-zinc-900">
+                <p className="mt-2.5 truncate px-0.5 text-[12px] font-medium text-zinc-900">
                   {v.title}
                 </p>
-                <p className="truncate px-0.5 text-[13px] text-zinc-500">
+                <p className="truncate px-0.5 text-[10.4px] text-zinc-500">
                   {v.project} · {v.updated}
                 </p>
               </button>

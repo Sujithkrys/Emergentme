@@ -5,8 +5,8 @@ import { CircleCheck, Download } from "lucide-react";
 
 export function ApprovedBadge() {
   return (
-    <span className="flex items-center gap-[8px] text-[18.5px] font-semibold text-[#417041]">
-      <CircleCheck className="h-[22px] w-[22px] fill-[#3d7a40] text-white" strokeWidth={2.4} />
+    <span className="flex items-center gap-[6.4px] text-[14.8px] font-semibold text-[#417041]">
+      <CircleCheck className="h-[17.6px] w-[17.6px] fill-[#3d7a40] text-white" strokeWidth={2.4} />
       Approved
     </span>
   );
@@ -16,9 +16,9 @@ export function DownloadAllButton() {
   return (
     <button
       type="button"
-      className="flex h-[34px] items-center gap-[7px] rounded-[8px] bg-[#f1f2f4] px-[12px] text-[18.5px] text-[#1f2329] transition hover:bg-[#e7e8eb]"
+      className="flex h-[27.2px] items-center gap-[5.6px] rounded-[6.4px] bg-[#f1f2f4] px-[9.6px] text-[14.8px] text-[#1f2329] transition hover:bg-[#e7e8eb]"
     >
-      <Download className="h-[19px] w-[19px]" strokeWidth={1.8} />
+      <Download className="h-[15.2px] w-[15.2px]" strokeWidth={1.8} />
       Download all
     </button>
   );
@@ -33,12 +33,12 @@ interface SectionHeaderProps {
 
 export function SectionHeader({ icon, title, right, className }: SectionHeaderProps) {
   return (
-    <div className={clsx("flex h-[36px] shrink-0 items-center justify-between", className)}>
-      <div className="flex items-center gap-[10px] text-[#3b3b3b]">
+    <div className={clsx("flex h-[28.8px] shrink-0 items-center justify-between", className)}>
+      <div className="flex items-center gap-[8px] text-[#3b3b3b]">
         {icon}
-        <span className="text-[20px] font-semibold tracking-[-0.005em]">{title}</span>
+        <span className="text-[16px] font-semibold tracking-[-0.005em]">{title}</span>
       </div>
-      {right && <div className="flex items-center gap-[12px]">{right}</div>}
+      {right && <div className="flex items-center gap-[9.6px]">{right}</div>}
     </div>
   );
 }

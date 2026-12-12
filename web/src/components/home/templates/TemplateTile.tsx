@@ -33,7 +33,7 @@ export default function TemplateTile({
   return (
     <div
       className={clsx(
-        "group relative isolate overflow-hidden rounded-[10px] bg-zinc-200 shadow-[0_0_0_1px_rgba(15,23,42,0.04)]",
+        "group relative isolate overflow-hidden rounded-[8px] bg-zinc-200 shadow-[0_0_0_1px_rgba(15,23,42,0.04)]",
         className,
       )}
     >
@@ -61,28 +61,28 @@ export default function TemplateTile({
         aria-pressed={saved}
         onClick={() => onToggleSave(template.id)}
         className={clsx(
-          "absolute left-[10px] top-[10px] flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-black/45 text-white backdrop-blur-md transition hover:bg-black/65 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
+          "absolute left-[8px] top-[8px] flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-black/45 text-white backdrop-blur-md transition hover:bg-black/65 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
           saved ? "opacity-100" : reveal,
         )}
       >
-        <Bookmark size={18} strokeWidth={2} className={clsx(saved && "fill-white")} />
+        <Bookmark size={14.4} strokeWidth={2} className={clsx(saved && "fill-white")} />
       </button>
 
       <button
         type="button"
         onClick={() => onUse(template)}
         className={clsx(
-          "absolute right-[10px] top-[10px] flex h-10 items-center gap-1.5 rounded-lg bg-accent pl-3 pr-3.5 text-[17px] font-medium text-white shadow-[0_4px_14px_rgba(22,119,255,0.35)] transition hover:bg-[#0f6af0] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
+          "absolute right-[8px] top-[8px] flex h-10 items-center gap-1.5 rounded-lg bg-accent pl-3 pr-3.5 text-[13.6px] font-medium text-white shadow-[0_3.2px_11.2px_rgba(22,119,255,0.35)] transition hover:bg-[#0f6af0] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
           reveal,
         )}
       >
-        <Shuffle size={17} strokeWidth={2.2} />
+        <Shuffle size={13.6} strokeWidth={2.2} />
         Try now
       </button>
 
       <p
         className={clsx(
-          "pointer-events-none absolute bottom-[19px] left-[18px] right-[18px] truncate text-[17px] font-semibold leading-tight text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.35)]",
+          "pointer-events-none absolute bottom-[15.2px] left-[14.4px] right-[14.4px] truncate text-[13.6px] font-semibold leading-tight text-white drop-shadow-[0_1px_3.2px_rgba(0,0,0,0.35)]",
           reveal,
         )}
       >

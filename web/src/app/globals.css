@@ -25,6 +25,11 @@
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
+/* Global UI scale: rem-based Tailwind classes scale with this. */
+html {
+  font-size: 80%;
+}
+
 html,
 body {
   height: 100%;
@@ -44,14 +49,14 @@ body {
     radial-gradient(40% 40% at 95% 85%, rgba(186, 230, 253, 0.35), transparent 70%),
     linear-gradient(to right, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
-  background-size: auto, auto, 70px 70px, 70px 70px;
+  background-size: auto, auto, 56px 56px, 56px 56px;
 }
 
 /* Dotted canvas background used in the project canvas panel */
 .bg-canvas-dots {
   background-color: #fff;
   background-image: radial-gradient(rgba(0, 0, 0, 0.06) 1px, transparent 1px);
-  background-size: 12px 12px;
+  background-size: 9.6px 9.6px;
 }
 
 /* Sky gradient top bar used inside a project tab */

@@ -18,11 +18,11 @@ export interface TemplatesSectionProps {
 type TopTab = "templates" | "videos";
 
 /** Where the sticky category bar rests, measured from the top of the scroller. */
-const STICKY_TOP = 50;
+const STICKY_TOP = 40;
 /** A section becomes "current" once its heading passes this line (below the bar). */
-const SPY_LINE = 240;
+const SPY_LINE = 192;
 /** Where a section heading lands after clicking its pill (just under the bar). */
-const SCROLL_TARGET = 142;
+const SCROLL_TARGET = 113.6;
 
 const TEMPLATES_BY_CATEGORY = TEMPLATE_CATEGORIES.map((c) => ({
   ...c,
@@ -58,7 +58,7 @@ export default function TemplatesSection({ onUseTemplate, scrollRoot }: Template
     const header = headerRef.current;
     if (!root || !header) return;
     const y = offsetIn(root, header);
-    if (root.scrollTop > y) smoothScroll(root, y - 24);
+    if (root.scrollTop > y) smoothScroll(root, y - 19.2);
   };
 
   // Scroll-spy: highlight the section whose top has passed the spy line.
@@ -149,9 +149,9 @@ export default function TemplatesSection({ onUseTemplate, scrollRoot }: Template
   const savedTemplates = useMemo(() => TEMPLATES.filter((t) => savedIds.has(t.id)), [savedIds]);
 
   return (
-    <section aria-label="Templates" className="pt-[60px]">
+    <section aria-label="Templates" className="pt-[48px]">
       {/* Top-level underline tabs */}
-      <div ref={headerRef} className="flex items-end justify-center gap-[30px]" role="tablist">
+      <div ref={headerRef} className="flex items-end justify-center gap-[24px]" role="tablist">
         <TopTabButton active={tab === "templates"} onClick={() => handleTab("templates")}>
           Templates
         </TopTabButton>
@@ -159,7 +159,7 @@ export default function TemplatesSection({ onUseTemplate, scrollRoot }: Template
           My videos
           <span
             className={clsx(
-              "ml-[10px] inline-flex h-[22px] min-w-[26px] items-center justify-center rounded-full px-2 text-[14px] font-medium tabular-nums",
+              "ml-[8px] inline-flex h-[17.6px] min-w-[20.8px] items-center justify-center rounded-full px-2 text-[11.2px] font-medium tabular-nums",
               tab === "videos" ? "bg-zinc-900 text-white" : "bg-[#e3e6f0] text-zinc-500",
             )}
           >
@@ -171,7 +171,7 @@ export default function TemplatesSection({ onUseTemplate, scrollRoot }: Template
       {tab === "videos" ? (
         <MyVideos />
       ) : (
-        <div className="relative mt-[26px]">
+        <div className="relative mt-[20.8px]">
           {/* Sticky floating category bar */}
           <div
             className="pointer-events-none sticky z-30 flex justify-center px-4"
@@ -188,7 +188,7 @@ export default function TemplatesSection({ onUseTemplate, scrollRoot }: Template
           </div>
 
           {savedOnly ? (
-            <div className="pt-[50px]">
+            <div className="pt-[40px]">
               <SectionHeader
                 heading="Saved"
                 subheading="Templates you bookmarked to come back to later"
@@ -201,12 +201,12 @@ export default function TemplatesSection({ onUseTemplate, scrollRoot }: Template
                   onUse={onUseTemplate}
                 />
               ) : (
-                <div className="mx-[10px] flex flex-col items-center justify-center rounded-[14px] border border-dashed border-zinc-300 bg-white/60 py-20 text-center">
+                <div className="mx-[8px] flex flex-col items-center justify-center rounded-[11.2px] border border-dashed border-zinc-300 bg-white/60 py-20 text-center">
                   <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-zinc-100 text-zinc-500">
-                    <Bookmark size={22} />
+                    <Bookmark size={17.6} />
                   </span>
-                  <p className="mt-4 text-[17px] font-medium text-zinc-900">No saved templates yet</p>
-                  <p className="mt-1 text-[15px] text-zinc-500">
+                  <p className="mt-4 text-[13.6px] font-medium text-zinc-900">No saved templates yet</p>
+                  <p className="mt-1 text-[12px] text-zinc-500">
                     Hover a template and tap the bookmark to keep it here.
                   </p>
                 </div>
@@ -220,7 +220,7 @@ export default function TemplatesSection({ onUseTemplate, scrollRoot }: Template
                 ref={(el) => {
                   sectionRefs.current[c.id] = el;
                 }}
-                className={i === 0 ? "pt-[46px]" : "pt-[68px]"}
+                className={i === 0 ? "pt-[36.8px]" : "pt-[54.4px]"}
               >
                 <SectionHeader heading={c.heading} subheading={c.subheading} />
                 <TemplateGrid
@@ -267,7 +267,7 @@ function TopTabButton({
       aria-selected={active}
       onClick={onClick}
       className={clsx(
-        "relative flex items-center pb-[11px] text-[20px] leading-7 transition-colors",
+        "relative flex items-center pb-[8.8px] text-[16px] leading-7 transition-colors",
         active ? "text-zinc-900" : "text-zinc-500 hover:text-zinc-800",
       )}
     >
@@ -275,7 +275,7 @@ function TopTabButton({
       <span
         aria-hidden
         className={clsx(
-          "absolute inset-x-0 bottom-0 h-[2.5px] rounded-full bg-zinc-900 transition-opacity",
+          "absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-zinc-900 transition-opacity",
           active ? "opacity-100" : "opacity-0",
         )}
       />
@@ -285,9 +285,9 @@ function TopTabButton({
 
 function SectionHeader({ heading, subheading }: { heading: string; subheading: string }) {
   return (
-    <header className="px-[30px] pb-8">
-      <h2 className="text-[20px] font-medium leading-7 text-zinc-900">{heading}</h2>
-      <p className="mt-[7px] text-[17px] leading-6 text-zinc-500">{subheading}</p>
+    <header className="px-[24px] pb-8">
+      <h2 className="text-[16px] font-medium leading-7 text-zinc-900">{heading}</h2>
+      <p className="mt-[5.6px] text-[13.6px] leading-6 text-zinc-500">{subheading}</p>
     </header>
   );
 }

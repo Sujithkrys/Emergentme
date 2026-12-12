@@ -23,13 +23,13 @@ export interface DirectorChatProps {
 /** Vertical gap (px) above an item, based on what precedes it. Tuned to the reference layout. */
 function gapBefore(prev: ChatItem | undefined, cur: ChatItem): number {
   if (!prev) return 0;
-  if (cur.type === "user") return 35;
-  if (prev.type === "user") return 46;
-  if (prev.type === "agent-run") return 20;
-  if (cur.type === "agent-run") return 32;
-  if (prev.type === "agent-text" && cur.type === "agent-text") return 15;
-  if (cur.type === "video-result") return 21;
-  return 28;
+  if (cur.type === "user") return 28;
+  if (prev.type === "user") return 36.8;
+  if (prev.type === "agent-run") return 16;
+  if (cur.type === "agent-run") return 25.6;
+  if (prev.type === "agent-text" && cur.type === "agent-text") return 12;
+  if (cur.type === "video-result") return 16.8;
+  return 22.4;
 }
 
 /**
@@ -101,12 +101,12 @@ export default function DirectorChat({ project, compact, onSend, onAnswer, onOpe
   const handleScroll = () => {
     const el = scrollRef.current;
     if (!el || performance.now() < glideUntil.current) return;
-    pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
+    pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 32;
   };
 
-  const pad = compact ? "px-[22px]" : "px-[13px]";
+  const pad = compact ? "px-[17.6px]" : "px-[10.4px]";
   // Message content stops ~12px short of the composer's right edge.
-  const listPad = compact ? "pl-[22px] pr-[33px]" : "pl-[13px] pr-[27px]";
+  const listPad = compact ? "pl-[17.6px] pr-[26.4px]" : "pl-[10.4px] pr-[21.6px]";
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-[#fafafa]">
@@ -115,9 +115,9 @@ export default function DirectorChat({ project, compact, onSend, onAnswer, onOpe
         onScroll={handleScroll}
         data-chat-scroll
         className={clsx(
-          "thin-scroll min-h-0 flex-1 overflow-y-auto pb-[24px]",
+          "thin-scroll min-h-0 flex-1 overflow-y-auto pb-[19.2px]",
           listPad,
-          compact ? "pt-[24px]" : "pt-[66px]",
+          compact ? "pt-[19.2px]" : "pt-[52.8px]",
         )}
       >
         <div ref={contentRef}>
@@ -154,10 +154,10 @@ export default function DirectorChat({ project, compact, onSend, onAnswer, onOpe
         </div>
       </div>
 
-      <div className={clsx("shrink-0 pt-[9px]", pad)}>
+      <div className={clsx("shrink-0 pt-[7.2px]", pad)}>
         <Composer onSend={onSend} />
       </div>
-      <div className={clsx("shrink-0 pt-[12px]", pad)}>
+      <div className={clsx("shrink-0 pt-[9.6px]", pad)}>
         <CreditsBar credits={project.credits} />
       </div>
     </div>
@@ -167,7 +167,7 @@ export default function DirectorChat({ project, compact, onSend, onAnswer, onOpe
 function AgentText({ text }: { text: string }) {
   const paragraphs = text.split(/\n\s*\n/).filter((p) => p.trim());
   return (
-    <div className="flex flex-col gap-[15px] text-[18.5px] leading-[35px] text-[#212121]">
+    <div className="flex flex-col gap-[12px] text-[14.8px] leading-[28px] text-[#212121]">
       {paragraphs.map((p, i) => (
         <p key={i} className="whitespace-pre-wrap break-words">
           {p}

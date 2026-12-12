@@ -15,8 +15,8 @@ interface Props {
 }
 
 /** Height of the text area when a long message is collapsed (~7.8 lines at 30px). */
-const COLLAPSED_TEXT_HEIGHT = 235;
-const ATTACHMENT_HEIGHT = 273;
+const COLLAPSED_TEXT_HEIGHT = 188;
+const ATTACHMENT_HEIGHT = 218.4;
 
 export default function UserMessage({ text, attachments, timestamp, compact }: Props) {
   const textRef = useRef<HTMLDivElement>(null);
@@ -29,7 +29,7 @@ export default function UserMessage({ text, attachments, timestamp, compact }: P
     const el = textRef.current;
     if (!el) return;
     const ro = new ResizeObserver(() => {
-      setOverflows(el.scrollHeight > COLLAPSED_TEXT_HEIGHT + 30);
+      setOverflows(el.scrollHeight > COLLAPSED_TEXT_HEIGHT + 24);
     });
     ro.observe(el);
     return () => ro.disconnect();
@@ -40,13 +40,13 @@ export default function UserMessage({ text, attachments, timestamp, compact }: P
   return (
     <div className="flex flex-col items-end">
       {attachments && attachments.length > 0 && (
-        <div className="mb-[12px] flex max-w-full justify-end gap-[12px] overflow-x-auto no-scrollbar">
+        <div className="mb-[9.6px] flex max-w-full justify-end gap-[9.6px] overflow-x-auto no-scrollbar">
           {attachments.map((m, i) => (
             <MediaPlaceholder
               key={i}
               media={m}
               labelSize="sm"
-              className="shrink-0 rounded-[12px]"
+              className="shrink-0 rounded-[9.6px]"
             >
               {/* sizes the placeholder; width follows the attachment aspect */}
               <span
@@ -61,9 +61,9 @@ export default function UserMessage({ text, attachments, timestamp, compact }: P
 
       <div
         className={clsx(
-          "relative rounded-[16px] bg-bubble pl-[19px] pr-[19px] pt-[13px] text-[18.5px] leading-[30px] text-[#212121]",
-          compact ? "max-w-[492px]" : "max-w-[734px]",
-          collapsed ? "pb-0" : overflows ? "pb-[46px]" : "pb-[13px]",
+          "relative rounded-[12.8px] bg-bubble pl-[15.2px] pr-[15.2px] pt-[10.4px] text-[14.8px] leading-[24px] text-[#212121]",
+          compact ? "max-w-[393.6px]" : "max-w-[587.2px]",
+          collapsed ? "pb-0" : overflows ? "pb-[36.8px]" : "pb-[10.4px]",
         )}
       >
         <div
@@ -77,7 +77,7 @@ export default function UserMessage({ text, attachments, timestamp, compact }: P
         {collapsed && (
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-[78px] rounded-b-[16px] bg-gradient-to-b from-bubble/0 via-bubble/70 to-bubble/95"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[62.4px] rounded-b-[12.8px] bg-gradient-to-b from-bubble/0 via-bubble/70 to-bubble/95"
           />
         )}
 
@@ -86,28 +86,28 @@ export default function UserMessage({ text, attachments, timestamp, compact }: P
             type="button"
             onClick={() => setExpanded((v) => !v)}
             aria-label={expanded ? "Collapse message" : "Expand message"}
-            className="absolute bottom-[11px] right-[10px] flex h-[32px] w-[32px] items-center justify-center rounded-[10px] bg-[#d3e3f5] text-[#1f2937] transition-colors hover:bg-[#c3d7ef]"
+            className="absolute bottom-[8.8px] right-[8px] flex h-[25.6px] w-[25.6px] items-center justify-center rounded-[8px] bg-[#d3e3f5] text-[#1f2937] transition-colors hover:bg-[#c3d7ef]"
           >
             {expanded ? (
-              <ChevronUp className="h-[18px] w-[18px]" strokeWidth={2.2} />
+              <ChevronUp className="h-[14.4px] w-[14.4px]" strokeWidth={2.2} />
             ) : (
-              <ChevronDown className="h-[18px] w-[18px]" strokeWidth={2.2} />
+              <ChevronDown className="h-[14.4px] w-[14.4px]" strokeWidth={2.2} />
             )}
           </button>
         )}
       </div>
 
-      <div className="mr-[10px] mt-[16px] flex h-[20px] items-center gap-[12px] text-[15px] text-[#6f7173]">
+      <div className="mr-[8px] mt-[12.8px] flex h-[16px] items-center gap-[9.6px] text-[12px] text-[#6f7173]">
         <button
           type="button"
           onClick={() => copy(text)}
           aria-label="Copy message"
-          className="flex h-[22px] w-[22px] items-center justify-center rounded-md text-[#6f7173] transition-colors hover:bg-black/5 hover:text-[#374151]"
+          className="flex h-[17.6px] w-[17.6px] items-center justify-center rounded-md text-[#6f7173] transition-colors hover:bg-black/5 hover:text-[#374151]"
         >
           {copied ? (
-            <Check className="h-[17px] w-[17px]" strokeWidth={1.8} />
+            <Check className="h-[13.6px] w-[13.6px]" strokeWidth={1.8} />
           ) : (
-            <Copy className="h-[17px] w-[17px] -scale-x-100" strokeWidth={1.6} />
+            <Copy className="h-[13.6px] w-[13.6px] -scale-x-100" strokeWidth={1.6} />
           )}
         </button>
         <span>{timestamp}</span>

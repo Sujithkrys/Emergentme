@@ -32,7 +32,7 @@ export default function MediaPlaceholder({ media, className, labelSize = "lg", c
         <div className="absolute inset-0 flex items-center justify-center p-4">
           <span
             className={clsx(
-              "text-center font-semibold tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.35)]",
+              "text-center font-semibold tracking-tight text-white drop-shadow-[0_1.6px_6.4px_rgba(0,0,0,0.35)]",
               LABEL_SIZE[labelSize],
             )}
           >

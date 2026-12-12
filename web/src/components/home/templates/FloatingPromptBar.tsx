@@ -31,7 +31,7 @@ export default function FloatingPromptBar({ visible, onSubmit }: FloatingPromptB
       aria-hidden={!visible}
       inert={!visible}
       className={clsx(
-        "fixed bottom-[33px] left-1/2 z-40 w-[760px] max-w-[calc(100vw-200px)] -translate-x-1/2 transition-[opacity,translate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+        "fixed bottom-[26.4px] left-1/2 z-40 w-[608px] max-w-[calc(100vw-160px)] -translate-x-1/2 transition-[opacity,translate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
         visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0",
       )}
     >
@@ -40,7 +40,7 @@ export default function FloatingPromptBar({ visible, onSubmit }: FloatingPromptB
           e.preventDefault();
           submit();
         }}
-        className="flex h-[118px] flex-col rounded-2xl border border-black/[0.08] bg-white/80 shadow-[0_10px_40px_-8px_rgba(15,23,42,0.18),0_2px_6px_rgba(15,23,42,0.05)] backdrop-blur-xl transition-shadow focus-within:shadow-[0_14px_48px_-8px_rgba(15,23,42,0.24),0_2px_6px_rgba(15,23,42,0.06)]"
+        className="flex h-[94.4px] flex-col rounded-2xl border border-black/[0.08] bg-white/80 shadow-[0_8px_32px_-6.4px_rgba(15,23,42,0.18),0_1.6px_4.8px_rgba(15,23,42,0.05)] backdrop-blur-xl transition-shadow focus-within:shadow-[0_11.2px_38.4px_-6.4px_rgba(15,23,42,0.24),0_1.6px_4.8px_rgba(15,23,42,0.06)]"
       >
         <textarea
           value={value}
@@ -54,19 +54,19 @@ export default function FloatingPromptBar({ visible, onSubmit }: FloatingPromptB
           rows={1}
           placeholder="Make a video"
           aria-label="Describe a video to make"
-          className="thin-scroll min-h-0 flex-1 resize-none bg-transparent px-[15px] pt-[15px] text-[20px] leading-7 text-zinc-900 outline-none placeholder:text-zinc-600"
+          className="thin-scroll min-h-0 flex-1 resize-none bg-transparent px-[12px] pt-[12px] text-[16px] leading-7 text-zinc-900 outline-none placeholder:text-zinc-600"
         />
 
-        <div className="flex items-center justify-between px-3 pb-[13px]">
+        <div className="flex items-center justify-between px-3 pb-[10.4px]">
           <button
             type="button"
             aria-label="Add reference"
             className="flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 transition hover:bg-black/5 hover:text-zinc-900"
           >
-            <Plus size={23} strokeWidth={1.6} />
+            <Plus size={18.4} strokeWidth={1.6} />
           </button>
 
-          <div className="flex items-center gap-[8px]">
+          <div className="flex items-center gap-[6.4px]">
             <button
               type="button"
               aria-label={listening ? "Stop dictation" : "Dictate"}
@@ -80,7 +80,7 @@ export default function FloatingPromptBar({ visible, onSubmit }: FloatingPromptB
               {listening && (
                 <span className="absolute inset-0 animate-ping rounded-full bg-red-400/30" />
               )}
-              <Mic size={19} strokeWidth={1.8} />
+              <Mic size={15.2} strokeWidth={1.8} />
             </button>
             <button
               type="submit"
@@ -91,7 +91,7 @@ export default function FloatingPromptBar({ visible, onSubmit }: FloatingPromptB
                 canSend ? "bg-zinc-900 hover:bg-black active:scale-95" : "cursor-not-allowed bg-zinc-300",
               )}
             >
-              <ArrowUp size={19} strokeWidth={2.2} />
+              <ArrowUp size={15.2} strokeWidth={2.2} />
             </button>
           </div>
         </div>

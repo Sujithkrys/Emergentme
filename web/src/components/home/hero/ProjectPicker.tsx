@@ -29,7 +29,7 @@ const PROJECTS: PickerProject[] = [
   },
 ];
 
-export function GradientDot({ background, size = 24 }: { background: string; size?: number }) {
+export function GradientDot({ background, size = 19.2 }: { background: string; size?: number }) {
   return (
     <span
       aria-hidden
@@ -56,18 +56,18 @@ export default function ProjectPicker() {
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         className={clsx(
-          "flex h-[52px] items-center gap-[11px] rounded-full border border-[#e6e9eb] bg-[#fafafa] pl-[13px] pr-[20px] transition-colors",
+          "flex h-[41.6px] items-center gap-[8.8px] rounded-full border border-[#e6e9eb] bg-[#fafafa] pl-[10.4px] pr-[16px] transition-colors",
           "hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b3b3b]",
           open && "bg-white",
         )}
       >
         <GradientDot background={active.dot} />
-        <span className="text-[18px] font-semibold tracking-[-0.005em] text-[#212121]">
+        <span className="text-[14.4px] font-semibold tracking-[-0.005em] text-[#212121]">
           {active.name}
         </span>
         <ChevronDown
           className={clsx(
-            "ml-[3px] h-[20px] w-[20px] text-[#8a8a8a] transition-transform duration-200",
+            "ml-[2.4px] h-[16px] w-[16px] text-[#8a8a8a] transition-transform duration-200",
             open && "rotate-180",
           )}
           strokeWidth={1.75}
@@ -77,9 +77,9 @@ export default function ProjectPicker() {
       {open && (
         <div
           role="listbox"
-          className="absolute left-1/2 top-[calc(100%+8px)] z-30 w-[260px] -translate-x-1/2 rounded-[16px] border border-[#e8e8e8] bg-white p-[6px] shadow-[0_12px_32px_-8px_rgba(15,23,42,0.18),0_2px_6px_rgba(15,23,42,0.06)]"
+          className="absolute left-1/2 top-[calc(100%+6.4px)] z-30 w-[208px] -translate-x-1/2 rounded-[12.8px] border border-[#e8e8e8] bg-white p-[4.8px] shadow-[0_9.6px_25.6px_-6.4px_rgba(15,23,42,0.18),0_1.6px_4.8px_rgba(15,23,42,0.06)]"
         >
-          <div className="px-[10px] pb-[4px] pt-[6px] text-[13px] font-medium text-[#6b6b6b]">
+          <div className="px-[8px] pb-[3.2px] pt-[4.8px] text-[10.4px] font-medium text-[#6b6b6b]">
             Projects
           </div>
           {PROJECTS.map((p) => (
@@ -93,22 +93,22 @@ export default function ProjectPicker() {
                 setOpen(false);
               }}
               className={clsx(
-                "flex h-[42px] w-full items-center gap-[10px] rounded-[10px] px-[10px] text-left text-[15px] text-[#222] transition-colors hover:bg-[#f3f3f3]",
+                "flex h-[33.6px] w-full items-center gap-[8px] rounded-[8px] px-[8px] text-left text-[12px] text-[#222] transition-colors hover:bg-[#f3f3f3]",
                 p.id === activeId && "bg-[#f3f3f3] font-medium",
               )}
             >
-              <GradientDot background={p.dot} size={18} />
+              <GradientDot background={p.dot} size={14.4} />
               <span className="flex-1 truncate">{p.name}</span>
               {p.id === activeId && <Check className="h-4 w-4 text-[#3b3b3b]" strokeWidth={2} />}
             </button>
           ))}
-          <div className="my-[6px] h-px bg-[#eeeeee]" />
+          <div className="my-[4.8px] h-px bg-[#eeeeee]" />
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="flex h-[40px] w-full items-center gap-[10px] rounded-[10px] px-[10px] text-left text-[15px] text-[#444] transition-colors hover:bg-[#f3f3f3]"
+            className="flex h-[32px] w-full items-center gap-[8px] rounded-[8px] px-[8px] text-left text-[12px] text-[#444] transition-colors hover:bg-[#f3f3f3]"
           >
-            <span className="flex h-[18px] w-[18px] items-center justify-center rounded-full border border-dashed border-[#bdbdbd]">
+            <span className="flex h-[14.4px] w-[14.4px] items-center justify-center rounded-full border border-dashed border-[#bdbdbd]">
               <Plus className="h-3 w-3" strokeWidth={2} />
             </span>
             New project

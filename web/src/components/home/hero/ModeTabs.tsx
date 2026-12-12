@@ -10,7 +10,7 @@ interface Props {
 }
 
 const DARK = "#3b3b3b";
-const FLARE = 12;
+const FLARE = 9.6;
 
 /** Concave "foot" that blends the active tab into the prompt box border. */
 function Flare({ side }: { side: "left" | "right" }) {
@@ -30,7 +30,7 @@ function Flare({ side }: { side: "left" | "right" }) {
 
 export default function ModeTabs({ active, onChange }: Props) {
   return (
-    <div role="tablist" aria-label="What do you want to make?" className="flex justify-center gap-[9px]">
+    <div role="tablist" aria-label="What do you want to make?" className="flex justify-center gap-[7.2px]">
       {MODES.map((m) => {
         const isActive = m.id === active;
         const Icon = m.icon;
@@ -42,7 +42,7 @@ export default function ModeTabs({ active, onChange }: Props) {
             aria-selected={isActive}
             onClick={() => onChange(m.id)}
             className={clsx(
-              "relative flex h-[46px] min-w-0 max-w-[176px] flex-1 items-center whitespace-nowrap justify-center gap-[9px] rounded-t-[14px] text-[18px] tracking-[-0.01em] transition-colors duration-150",
+              "relative flex h-[36.8px] min-w-0 max-w-[140.8px] flex-1 items-center whitespace-nowrap justify-center gap-[7.2px] rounded-t-[11.2px] text-[14.4px] tracking-[-0.01em] transition-colors duration-150",
               isActive
                 ? "z-10 font-semibold text-white"
                 : "bg-white/90 font-medium text-[#262626] hover:bg-white hover:text-black",
@@ -55,7 +55,7 @@ export default function ModeTabs({ active, onChange }: Props) {
                 <Flare side="right" />
               </>
             )}
-            <Icon className="h-[22px] w-[22px]" strokeWidth={2} />
+            <Icon className="h-[17.6px] w-[17.6px]" strokeWidth={2} />
             {m.label}
           </button>
         );

@@ -20,14 +20,14 @@ export default function HomeHero({ onCreate }: HomeHeroProps) {
   const modeConfig = useMemo(() => MODES.find((m) => m.id === mode) ?? MODES[3], [mode]);
 
   return (
-    <section className="flex flex-col items-center px-6 pt-[107px]">
+    <section className="flex flex-col items-center px-6 pt-[85.6px]">
       <ProjectPicker />
 
-      <h1 className="mt-[36px] text-center text-[40px] font-medium leading-[48px] tracking-[-0.045em] text-[#212121]">
+      <h1 className="mt-[28.8px] text-center text-[32px] font-medium leading-[38.4px] tracking-[-0.045em] text-[#212121]">
         {BRAND.heroTitle}
       </h1>
 
-      <div className="mt-[46px] w-full max-w-[975px]">
+      <div className="mt-[36.8px] w-full max-w-[780px]">
         <ModeTabs active={mode} onChange={setMode} />
         <PromptBox mode={modeConfig} onSubmit={onCreate} />
         <PromoBanner onAction={() => onCreate(BRAND.promo.body, PROMO_SETTINGS)} />
