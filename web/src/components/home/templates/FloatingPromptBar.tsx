@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import clsx from "clsx";
-import { ArrowUp, Mic, Plus } from "lucide-react";
+import { MicIcon, PlusIcon, SendArrowIcon } from "./icons";
 
 export interface FloatingPromptBarProps {
   /** True once the main prompt box has scrolled out of view */
@@ -11,12 +11,13 @@ export interface FloatingPromptBarProps {
 }
 
 /**
- * Glassy prompt bar pinned to the bottom centre of the viewport while the
- * hero prompt box is scrolled out of view. Enter submits, Shift+Enter adds a line.
+ * Glass "Make a video" composer docked to the bottom centre of the window
+ * while the hero prompt is scrolled away. Enter submits, Shift+Enter = newline.
  */
 export default function FloatingPromptBar({ visible, onSubmit }: FloatingPromptBarProps) {
   const [value, setValue] = useState("");
   const [listening, setListening] = useState(false);
+  const textRef = useRef<HTMLTextAreaElement>(null);
   const canSend = value.trim().length > 0;
 
   const submit = () => {
@@ -31,8 +32,8 @@ export default function FloatingPromptBar({ visible, onSubmit }: FloatingPromptB
       aria-hidden={!visible}
       inert={!visible}
       className={clsx(
-        "fixed bottom-[26.4px] left-1/2 z-40 w-[608px] max-w-[calc(100vw-160px)] -translate-x-1/2 transition-[opacity,translate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
-        visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0",
+        "fixed bottom-[28px] left-1/2 z-40 w-[608px] max-w-[calc(100vw-32px)] -translate-x-1/2 transition-[opacity,translate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+        visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-[24px] opacity-0",
       )}
     >
       <form
@@ -40,58 +41,62 @@ export default function FloatingPromptBar({ visible, onSubmit }: FloatingPromptB
           e.preventDefault();
           submit();
         }}
-        className="flex h-[94.4px] flex-col rounded-2xl border border-black/[0.08] bg-white/80 shadow-[0_8px_32px_-6.4px_rgba(15,23,42,0.18),0_1.6px_4.8px_rgba(15,23,42,0.05)] backdrop-blur-xl transition-shadow focus-within:shadow-[0_11.2px_38.4px_-6.4px_rgba(15,23,42,0.24),0_1.6px_4.8px_rgba(15,23,42,0.06)]"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) textRef.current?.focus();
+        }}
+        className="flex flex-col gap-[8px] rounded-[16px] bg-white/90 p-[12px] shadow-[0_12px_32px_-10px_rgba(0,0,0,0.18),inset_0_0_0_1px_rgba(0,0,0,0.08)] transition-shadow duration-200 focus-within:shadow-[0_14px_36px_-10px_rgba(0,0,0,0.24),inset_0_0_0_1px_rgba(0,0,0,0.12)]"
       >
-        <textarea
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-              e.preventDefault();
-              submit();
-            }
-          }}
-          rows={1}
-          placeholder="Make a video"
-          aria-label="Describe a video to make"
-          className="thin-scroll min-h-0 flex-1 resize-none bg-transparent px-[12px] pt-[12px] text-[16px] leading-7 text-zinc-900 outline-none placeholder:text-zinc-600"
-        />
+        <div className="h-[30px]">
+          <textarea
+            ref={textRef}
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                submit();
+              }
+            }}
+            rows={1}
+            placeholder="Make a video"
+            aria-label="Video prompt"
+            className="no-scrollbar block h-[24px] w-full resize-none bg-transparent p-0 text-[16px] leading-[24px] text-[#1c1c1c] outline-none placeholder:text-[#45494d]"
+          />
+        </div>
 
-        <div className="flex items-center justify-between px-3 pb-[10.4px]">
+        <div className="flex w-full items-center justify-between">
           <button
             type="button"
-            aria-label="Add reference"
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-zinc-500 transition hover:bg-black/5 hover:text-zinc-900"
+            aria-label="Add a file or project"
+            className="inline-flex h-[24px] w-[24px] items-center justify-center rounded-full text-[#6f7173] transition-[background-color,transform] duration-100 hover:bg-black/[0.06] active:scale-95"
           >
-            <Plus size={18.4} strokeWidth={1.6} />
+            <PlusIcon size={20} />
           </button>
 
-          <div className="flex items-center gap-[6.4px]">
+          <div className="flex items-center gap-[4px]">
             <button
               type="button"
-              aria-label={listening ? "Stop dictation" : "Dictate"}
+              aria-label={listening ? "Stop voice recording" : "Start voice recording"}
               aria-pressed={listening}
               onClick={() => setListening((v) => !v)}
               className={clsx(
-                "relative flex h-9 w-9 items-center justify-center rounded-full transition",
-                listening ? "bg-red-50 text-red-500" : "text-zinc-500 hover:bg-black/5 hover:text-zinc-900",
+                "relative inline-flex h-[32px] w-[32px] items-center justify-center rounded-full transition-[background-color,transform] duration-100 active:scale-95",
+                listening ? "bg-red-50 text-red-500" : "text-[#6f7173] hover:bg-black/[0.06]",
               )}
             >
-              {listening && (
-                <span className="absolute inset-0 animate-ping rounded-full bg-red-400/30" />
-              )}
-              <Mic size={15.2} strokeWidth={1.8} />
+              {listening && <span className="absolute inset-0 animate-ping rounded-full bg-red-400/30" />}
+              <MicIcon size={16} />
             </button>
             <button
               type="submit"
-              aria-label="Send"
+              aria-label="Create video"
               disabled={!canSend}
               className={clsx(
-                "flex h-10 w-10 items-center justify-center rounded-full text-white transition",
-                canSend ? "bg-zinc-900 hover:bg-black active:scale-95" : "cursor-not-allowed bg-zinc-300",
+                "inline-flex h-[32px] w-[32px] items-center justify-center rounded-full bg-[#212121] text-[#ebebeb] shadow-[0_0.636px_0.318px_rgba(0,0,0,0.1)] transition-[opacity,transform] duration-100",
+                canSend ? "opacity-100 hover:bg-black active:scale-95" : "cursor-not-allowed opacity-20",
               )}
             >
-              <ArrowUp size={15.2} strokeWidth={2.2} />
+              <SendArrowIcon size={16} />
             </button>
           </div>
         </div>

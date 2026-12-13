@@ -1,13 +1,19 @@
 "use client";
 
+import { useCallback, useMemo, useState } from "react";
 import clsx from "clsx";
 import { History, Image as ImageIcon, Info, Play, X } from "lucide-react";
 import type { CanvasSection, Project } from "@/lib/types";
-import { ScenesIcon, ScriptIcon } from "./icons";
+import { ScenesIcon, ScriptIcon, ThinX } from "./icons";
+import { versionsFor } from "./data";
+import { ToastProvider } from "./shared";
 import ScriptSection from "./ScriptSection";
 import FramesSection from "./FramesSection";
 import ScenesSection from "./ScenesSection";
 import VideoSection from "./VideoSection";
+import VersionsRail from "./VersionsRail";
+import VersionHint from "./VersionHint";
+import DetailsModal from "./DetailsModal";
 
 export interface CanvasPanelProps {
   project: Project;
@@ -17,79 +23,160 @@ export interface CanvasPanelProps {
 }
 
 const TABS: { id: CanvasSection; label: string; icon: React.ReactNode }[] = [
-  { id: "script", label: "Script", icon: <ScriptIcon className="h-[13.6px] w-[13.6px]" strokeWidth={1.8} /> },
-  { id: "frames", label: "Frames", icon: <ImageIcon className="h-[13.6px] w-[13.6px]" strokeWidth={1.8} /> },
-  { id: "scenes", label: "Scenes", icon: <ScenesIcon className="h-[15.2px] w-[15.2px]" strokeWidth={1.8} /> },
-  { id: "video", label: "Video", icon: <Play className="h-[12px] w-[12px]" strokeWidth={1.9} /> },
+  { id: "script", label: "Script", icon: <ScriptIcon className="h-[15px] w-[15px]" strokeWidth={1.7} /> },
+  { id: "frames", label: "Frames", icon: <ImageIcon className="h-[15px] w-[15px]" strokeWidth={1.7} /> },
+  { id: "scenes", label: "Scenes", icon: <ScenesIcon className="h-[17px] w-[17px]" strokeWidth={1.6} /> },
+  { id: "video", label: "Video", icon: <Play className="h-[15px] w-[15px]" strokeWidth={1.7} /> },
 ];
 
+const HINT_KEY = "mintframe.versionHintDismissed";
+
+function readHintDismissed() {
+  if (typeof window === "undefined") return true;
+  try {
+    return window.localStorage.getItem(HINT_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 export default function CanvasPanel({ project, section, onSectionChange, onClose }: CanvasPanelProps) {
+  const [versionsOpen, setVersionsOpen] = useState(false);
+  const [hintDismissed, setHintDismissed] = useState(readHintDismissed);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const versions = useMemo(() => versionsFor(project), [project]);
+  const [selectedVersion, setSelectedVersion] = useState(project.canvasVersion);
+  const [saved, setSaved] = useState<Set<number>>(() => new Set());
+
+  const dismissHint = useCallback(() => {
+    setHintDismissed(true);
+    try {
+      window.localStorage.setItem(HINT_KEY, "1");
+    } catch {
+      /* storage unavailable: hint just reappears next visit */
+    }
+  }, []);
+
+  const toggleVersions = () => {
+    dismissHint();
+    setVersionsOpen((o) => !o);
+  };
+
+  const toggleSave = (v: number) =>
+    setSaved((prev) => {
+      const next = new Set(prev);
+      if (next.has(v)) next.delete(v);
+      else next.add(v);
+      return next;
+    });
+
+  const closeDetails = useCallback(() => setDetailsOpen(false), []);
+
   return (
-    <div className="flex h-full flex-col bg-[#fafafa] px-[12.8px] pb-[12.8px] pt-[12.8px]">
-      {/* Top bar */}
-      <div className="relative flex h-[30.4px] shrink-0 items-center justify-between">
-        <button
-          type="button"
-          className="flex h-[30.4px] items-center gap-[6.4px] rounded-[6.4px] border border-[#e6e7ea] bg-white pl-[8px] pr-[8px] text-[14.4px] font-medium text-[#1f2329] shadow-[0_1px_1.6px_rgba(15,23,42,0.04)] transition hover:bg-[#f7f8f9]"
-        >
-          <History className="h-[14.4px] w-[14.4px]" strokeWidth={2} />
-          Version {project.canvasVersion}
-        </button>
-
-        <div
-          role="tablist"
-          aria-label="Canvas sections"
-          className="absolute left-1/2 top-0 flex h-[30.4px] -translate-x-1/2 items-center gap-[1.6px] rounded-[6.4px] border border-[#e6e7ea] bg-white p-[1.6px] shadow-[0_1px_1.6px_rgba(15,23,42,0.04)]"
-        >
-          {TABS.map((t) => {
-            const active = t.id === section;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => onSectionChange(t.id)}
-                className={clsx(
-                  "flex h-[25.6px] w-[100.8px] items-center justify-center gap-[6.4px] rounded-[4.8px] text-[14.4px] transition-colors",
-                  active ? "bg-[#ededef] font-medium text-[#1f2329]" : "text-[#6b7079] hover:bg-[#f5f5f7] hover:text-[#30343a]",
+    <ToastProvider>
+      <div className="relative flex h-full min-h-0 flex-col border-t-[0.8px] border-[#ebebeb] bg-[#fafafa]">
+        {/* header row */}
+        <div className="grid h-[56px] shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-[8px] bg-[#fafafa] px-[12px] py-[8px]">
+          <div className="relative justify-self-start">
+            <button
+              type="button"
+              onClick={toggleVersions}
+              aria-expanded={versionsOpen}
+              className="relative flex h-[32px] items-center gap-[6px] rounded-[8px] border-[0.8px] border-[#ebebeb] bg-[linear-gradient(#ffffff,#fafafa)] px-[8px] py-[2px] text-[#3b3b3b] shadow-[0_2px_1px_rgba(0,0,0,0.04)] transition hover:bg-[linear-gradient(#ffffff,#f3f3f3)] active:translate-y-px"
+            >
+              {!hintDismissed && !versionsOpen && (
+                <span className="pointer-events-none absolute -right-[11px] -top-[9px] grid h-[20px] w-[20px] place-items-center rounded-full bg-[rgba(26,141,255,0.09)]">
+                  <span className="absolute inset-0 animate-ping rounded-full bg-[rgba(26,141,255,0.12)] [animation-duration:2s]" />
+                  <span className="relative h-[12px] w-[12px] rounded-full border-[1.5px] border-white bg-[#0050ca]" />
+                </span>
+              )}
+              <span className="flex h-[16px] w-[16px] shrink-0 items-center justify-center">
+                {versionsOpen ? (
+                  <ThinX className="h-[16px] w-[16px]" strokeWidth={1.4} />
+                ) : (
+                  <History className="h-[16px] w-[16px]" strokeWidth={1.6} />
                 )}
+              </span>
+              <span className="text-[14px] leading-[24px] font-medium tracking-[-0.16px]">
+                {versionsOpen ? "Close versions" : `Version ${selectedVersion}`}
+              </span>
+            </button>
+            {!hintDismissed && !versionsOpen && <VersionHint onDismiss={dismissHint} />}
+          </div>
+
+          <div
+            role="tablist"
+            aria-label="Production steps"
+            className="grid grid-cols-4 gap-[4px] rounded-[8px] bg-white p-[2px] shadow-[inset_0_0_0_1px_#ebebeb]"
+          >
+            {TABS.map((t) => {
+              const active = t.id === section;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => onSectionChange(t.id)}
+                  className={clsx(
+                    "flex h-[28px] w-[101px] items-center justify-center gap-[4px] rounded-[8px] px-[8px] py-[2px] transition-colors",
+                    active ? "bg-[#ebebeb] text-[#212121]" : "text-[#6f7173] hover:bg-black/[0.03] hover:text-[#3b3b3b]",
+                  )}
+                >
+                  <span className="flex h-[20px] w-[20px] shrink-0 items-center justify-center">{t.icon}</span>
+                  <span className="text-[14px] leading-[24px] font-medium">{t.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-[8px] justify-self-end">
+            {!versionsOpen && (
+              <button
+                type="button"
+                aria-label="Video details"
+                onClick={() => setDetailsOpen(true)}
+                className="inline-flex h-[24px] w-[24px] items-center justify-center rounded-full text-[#6f7173] transition hover:bg-black/[0.06] active:scale-95"
               >
-                {t.icon}
-                {t.label}
+                <Info className="h-[20px] w-[20px]" strokeWidth={1.4} />
               </button>
-            );
-          })}
+            )}
+            <button
+              type="button"
+              aria-label="Hide panel"
+              onClick={onClose}
+              className="inline-flex h-[24px] w-[24px] items-center justify-center rounded-full text-[#6f7173] transition hover:bg-black/[0.06] active:scale-95"
+            >
+              <X className="h-[14px] w-[14px]" strokeWidth={2} />
+            </button>
+          </div>
         </div>
 
-        <div className="flex items-center gap-[11.2px] pr-[4.8px]">
-          <button
-            type="button"
-            aria-label="Canvas info"
-            className="flex h-[22.4px] w-[22.4px] items-center justify-center rounded-full text-[#4b5058] transition hover:bg-black/5"
-          >
-            <Info className="h-[16px] w-[16px]" strokeWidth={1.7} />
-          </button>
-          <button
-            type="button"
-            aria-label="Close canvas"
-            onClick={onClose}
-            className="flex h-[22.4px] w-[22.4px] items-center justify-center rounded-full text-[#4b5058] transition hover:bg-black/5"
-          >
-            <X className="h-[13.6px] w-[13.6px]" strokeWidth={2} />
-          </button>
+        {/* body */}
+        <div className={clsx("flex min-h-0 flex-1 gap-[12px] px-[12px] pb-[12px]", versionsOpen && "pt-[16px]")}>
+          {versionsOpen && (
+            <VersionsRail
+              versions={versions}
+              selected={selectedVersion}
+              onSelect={setSelectedVersion}
+              saved={saved}
+              onToggleSave={toggleSave}
+            />
+          )}
+          <div className="relative isolate flex min-w-0 flex-1 flex-col overflow-hidden rounded-[16px] border-[0.8px] border-[#ebebeb] bg-white shadow-[0_4px_2px_rgba(0,0,0,0.05)]">
+            {/* dotted canvas */}
+            <span className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle,rgba(0,0,0,0.075)_0.9px,transparent_1.2px)] bg-[length:10px_10px] bg-[position:5px_5px]" />
+            <div key={section} className="relative z-10 flex h-full min-h-0 flex-col">
+              {section === "script" && <ScriptSection script={project.script} />}
+              {section === "frames" && <FramesSection groups={project.frames} approved={project.script.approved} />}
+              {section === "scenes" && <ScenesSection scenes={project.scenes} approved={project.script.approved} />}
+              {section === "video" && <VideoSection videos={project.videos} />}
+            </div>
+          </div>
         </div>
-      </div>
 
-      {/* Canvas */}
-      <div className="bg-canvas-dots mt-[13.6px] min-h-0 flex-1 overflow-hidden rounded-[14.4px] border border-[#ececee] shadow-[0_1px_3.2px_rgba(15,23,42,0.05)]">
-        <div key={section} className="h-full">
-          {section === "script" && <ScriptSection script={project.script} />}
-          {section === "frames" && <FramesSection groups={project.frames} approved={project.script.approved} />}
-          {section === "scenes" && <ScenesSection scenes={project.scenes} approved={project.script.approved} />}
-          {section === "video" && <VideoSection videos={project.videos} />}
-        </div>
+        {detailsOpen && <DetailsModal project={project} onClose={closeDetails} />}
       </div>
-    </div>
+    </ToastProvider>
   );
 }

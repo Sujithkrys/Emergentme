@@ -10,31 +10,35 @@ interface Props {
   onAnswer: (option: string) => void;
 }
 
+/** Bordered question card. Answered: the picked option as a plain bold line under the question. */
 export default function AgentQuestion({ text, options, answer, onAnswer }: Props) {
   return (
-    <div className="rounded-[14.4px] border border-[#ebebeb] px-[16.8px] pb-[16.8px] pt-[15.2px] text-[14.8px] leading-[24px] text-[#6f7173]">
-      <p className="whitespace-pre-wrap break-words">{text}</p>
-
-      {answer ? (
-        <p className="font-medium text-[#212121]">{answer}</p>
-      ) : (
-        <div className="mt-[11.2px] flex flex-col gap-[6.4px]" role="group" aria-label="Choose an option">
-          {options.map((opt) => (
-            <button
-              key={opt}
-              type="button"
-              onClick={() => onAnswer(opt)}
-              className="group flex w-full items-center justify-between rounded-[9.6px] border border-[#e5e5e5] bg-white px-[12.8px] py-[7.2px] text-left text-[12.8px] leading-[20.8px] text-[#1f2937] shadow-[0_1px_1.6px_rgba(0,0,0,0.03)] transition-colors hover:border-[#d0d0d0] hover:bg-[#f7f7f7]"
-            >
-              <span>{opt}</span>
-              <ArrowRight
-                className="h-[12.8px] w-[12.8px] text-[#9ca3af] opacity-0 transition-opacity group-hover:opacity-100"
-                strokeWidth={2}
-              />
-            </button>
-          ))}
+    <div className="mt-4 flex w-full max-w-[512px] flex-col rounded-2xl border-[0.8px] border-[#ebebeb] p-4">
+      <dl className="flex flex-col gap-6">
+        <div className="flex flex-col">
+          <dt className="whitespace-pre-wrap break-words text-[15px] font-[480] leading-6 text-[#6f7173]">{text}</dt>
+          {answer ? (
+            <dd className="text-[15px] font-medium leading-6 text-[#212121]">{answer}</dd>
+          ) : (
+            <dd className="mt-3 flex flex-col gap-2" role="group" aria-label="Choose an option">
+              {options.map((opt) => (
+                <button
+                  key={opt}
+                  type="button"
+                  onClick={() => onAnswer(opt)}
+                  className="group flex w-full items-center justify-between gap-3 rounded-lg border-[0.8px] border-[#ebebeb] bg-white px-3 py-2 text-left text-[15px] font-medium leading-6 text-[#212121] transition-colors hover:border-[#dcdcdc] hover:bg-[#f5f5f5]"
+                >
+                  <span className="min-w-0">{opt}</span>
+                  <ArrowRight
+                    className="size-4 shrink-0 text-[#6f7173] opacity-0 transition-opacity group-hover:opacity-100"
+                    strokeWidth={1.75}
+                  />
+                </button>
+              ))}
+            </dd>
+          )}
         </div>
-      )}
+      </dl>
     </div>
   );
 }

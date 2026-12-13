@@ -1,60 +1,68 @@
 "use client";
 
-import clsx from "clsx";
 import TemplateTile from "./TemplateTile";
+import type { GalleryTile } from "./data";
 import type { Template } from "@/lib/types";
 
-type Layout = "masonry" | "landscape" | "portrait";
-
-/**
- * Picks a layout from the tiles' spans:
- * - mixed spans  → 8-column masonry with fixed 395px rows (narrow = 1 col, wide = 3 cols)
- * - all wide     → 4 equal 16:9 tiles per row
- * - all narrow   → 6 equal portrait tiles per row
- */
-function layoutFor(templates: Template[]): Layout {
-  const wide = templates.filter((t) => t.span === 3).length;
-  if (wide === templates.length) return "landscape";
-  if (wide === 0) return "portrait";
-  return "masonry";
-}
-
-const GRID: Record<Layout, string> = {
-  masonry:
-    "grid-flow-row-dense grid-cols-4 auto-rows-[208px] lg:grid-cols-8 lg:auto-rows-[316px]",
-  landscape: "grid-cols-2 lg:grid-cols-4",
-  portrait: "grid-cols-3 auto-rows-[272px] lg:grid-cols-6 lg:auto-rows-[316px]",
-};
-
 interface Props {
-  templates: Template[];
+  rows: GalleryTile[][];
   savedIds: Set<string>;
   onToggleSave: (id: string) => void;
   onUse: (template: Template) => void;
 }
 
-export default function TemplateGrid({ templates, savedIds, onToggleSave, onUse }: Props) {
-  const layout = layoutFor(templates);
-
+/** Left-aligned wrapping cards of one fixed height (used by the saved view). */
+export function TemplateWrap({
+  tiles,
+  height,
+  savedIds,
+  onToggleSave,
+  onUse,
+}: {
+  tiles: GalleryTile[];
+  height: number;
+  savedIds: Set<string>;
+  onToggleSave: (id: string) => void;
+  onUse: (template: Template) => void;
+}) {
   return (
-    <div className={clsx("grid gap-[8px] px-[8px]", GRID[layout])}>
-      {templates.map((tpl) => {
-        const wide = tpl.span === 3;
-        return (
-          <TemplateTile
-            key={tpl.id}
-            template={tpl}
-            saved={savedIds.has(tpl.id)}
-            onToggleSave={onToggleSave}
-            onUse={onUse}
-            labelSize={layout === "masonry" ? (wide ? "xl" : "md") : layout === "landscape" ? "lg" : "md"}
-            className={clsx(
-              layout === "masonry" && (wide ? "col-span-2 lg:col-span-3" : "col-span-1"),
-              layout === "landscape" && "aspect-video",
-            )}
-          />
-        );
-      })}
+    <div className="flex flex-wrap gap-[8px] px-[8px]">
+      {tiles.map(({ template, shape }) => (
+        <TemplateTile
+          key={template.id}
+          template={template}
+          shape={shape}
+          fixedHeight={height}
+          saved={savedIds.has(template.id)}
+          onToggleSave={onToggleSave}
+          onUse={onUse}
+        />
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Justified rows of four cards: each card's flex-grow equals its aspect ratio,
+ * so the row fills the width exactly and all cards share one height.
+ */
+export default function TemplateGrid({ rows, savedIds, onToggleSave, onUse }: Props) {
+  return (
+    <div className="flex flex-col gap-[8px] px-[8px]">
+      {rows.map((row, r) => (
+        <div key={r} className="flex gap-[8px]">
+          {row.map(({ template, shape }) => (
+            <TemplateTile
+              key={template.id}
+              template={template}
+              shape={shape}
+              saved={savedIds.has(template.id)}
+              onToggleSave={onToggleSave}
+              onUse={onUse}
+            />
+          ))}
+        </div>
+      ))}
     </div>
   );
 }

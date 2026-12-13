@@ -1,29 +1,36 @@
 "use client";
 
-import { Battery, BatteryMedium } from "lucide-react";
-import { CoinIcon } from "@/components/shell/TopBar";
+import { BatteryIcon, CoinIcon } from "./icons";
 
 interface Props {
   credits: number;
+  onBuy: () => void;
 }
 
-export default function CreditsBar({ credits }: Props) {
+/** Pale yellow strip under the composer: credit state + "Buy Credits". */
+export default function CreditsBar({ credits, onBuy }: Props) {
   const empty = credits <= 0;
-  const BatteryIcon = empty ? Battery : BatteryMedium;
 
   return (
-    <div className="flex h-[35.2px] items-center justify-between rounded-t-[9.6px] border border-b-0 border-[#eae8d7] bg-[#fefce9] pl-[15.2px] pr-[16px] text-[14px]">
-      <div className="flex items-center gap-[6.4px] text-[#66655d]">
-        <BatteryIcon className="h-[15.2px] w-[15.2px] text-[#66655d]" strokeWidth={1.6} />
-        <span>{empty ? "Ran out of credits" : `${credits} credits left`}</span>
+    <div className="flex w-full items-center justify-between overflow-hidden rounded-t-2xl border-x-[0.8px] border-t-[0.8px] border-black/[0.08] bg-[#fefce9] px-4 py-1.5 backdrop-blur-[20px]">
+      <div className="flex min-w-0 items-center gap-1.5 text-black/60">
+        <BatteryIcon className="size-4 shrink-0" />
+        <span className="truncate text-[14px] font-[520] leading-6">
+          {empty ? "Ran out of credits" : `${formatCredits(credits)} credits left`}
+        </span>
       </div>
       <button
         type="button"
-        className="flex items-center gap-[7.2px] font-medium text-[#524202] transition-opacity hover:opacity-80"
+        onClick={onBuy}
+        className="flex shrink-0 items-center gap-1.5 rounded-md text-[#524202] transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#524202]"
       >
-        <CoinIcon className="h-[14.4px] w-[14.4px] !bg-[#524202] !text-[#fefce9]" />
-        Buy Credits
+        <CoinIcon className="size-4" />
+        <span className="text-[14px] font-[520] leading-6">Buy Credits</span>
       </button>
     </div>
   );
+}
+
+function formatCredits(n: number) {
+  return Number.isInteger(n) ? String(n) : n.toFixed(2);
 }

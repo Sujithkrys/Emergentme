@@ -4,6 +4,7 @@ import { useState } from "react";
 import DirectorChat from "./chat/DirectorChat";
 import CanvasPanel from "./canvas/CanvasPanel";
 import CanvasNavCard from "./canvas/CanvasNavCard";
+import DetailsModal from "./canvas/DetailsModal";
 import type { CanvasSection, ChatItem, Project } from "@/lib/types";
 
 interface Props {
@@ -37,6 +38,7 @@ function mockReply(text: string): ChatItem[] {
 export default function ProjectView({ project, onChange }: Props) {
   const [canvasOpen, setCanvasOpen] = useState(false);
   const [section, setSection] = useState<CanvasSection>("script");
+  const [detailsOpen, setDetailsOpen] = useState(false);
 
   const openCanvas = (s: CanvasSection) => {
     setSection(s);
@@ -58,8 +60,8 @@ export default function ProjectView({ project, onChange }: Props) {
 
   if (!canvasOpen) {
     return (
-      <div className="relative flex h-full justify-center bg-[#fafafa]">
-        <div className="h-full w-full max-w-[768px]">
+      <div className="relative h-full min-h-0 bg-[#fafafa]">
+        <div className="h-full w-full">
           <DirectorChat
             key="wide"
             project={project}
@@ -69,20 +71,22 @@ export default function ProjectView({ project, onChange }: Props) {
             onOpenVideo={() => openCanvas("video")}
           />
         </div>
-        <div className="absolute right-[19.2px] top-[24px]">
+        <div className="absolute right-[16px] top-[24px] z-20">
           <CanvasNavCard
             title={project.title}
             highlighted={project.videos.length ? "video" : "script"}
             onOpen={openCanvas}
+            onInfo={() => setDetailsOpen(true)}
           />
         </div>
+        {detailsOpen && <DetailsModal project={project} onClose={() => setDetailsOpen(false)} />}
       </div>
     );
   }
 
   return (
-    <div className="flex h-full bg-[#fafafa]">
-      <div className="h-full w-[536px] shrink-0 border-r border-line/70">
+    <div className="flex h-full min-h-0 bg-[#fafafa]">
+      <div className="h-full w-[531px] shrink-0">
         <DirectorChat
           key="compact"
           project={project}
@@ -92,7 +96,8 @@ export default function ProjectView({ project, onChange }: Props) {
           onOpenVideo={() => openCanvas("video")}
         />
       </div>
-      <div className="min-w-0 flex-1">
+      <div className="h-full w-px shrink-0 bg-[#e6e9eb]" />
+      <div className="h-full min-w-0 flex-1">
         <CanvasPanel
           project={project}
           section={section}

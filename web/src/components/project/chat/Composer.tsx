@@ -2,19 +2,21 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import clsx from "clsx";
-import { ArrowUp, Mic, Plus } from "lucide-react";
 import { BRAND } from "@/config/brand";
+import { MicIcon, PlusThin, SendArrow } from "./icons";
 
 interface Props {
   onSend: (text: string) => void;
+  notify: (message: string) => void;
 }
 
-const MIN_TEXT_HEIGHT = 49.6; // includes the 16px top padding
-const MAX_TEXT_HEIGHT = 176;
+const LINE = 24;
+const MAX_TEXT_HEIGHT = LINE * 8;
 
-export default function Composer({ onSend }: Props) {
+export default function Composer({ onSend, notify }: Props) {
   const [value, setValue] = useState("");
   const taRef = useRef<HTMLTextAreaElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
   const hasText = value.trim().length > 0;
 
   // Grow the textarea with its content, up to a cap.
@@ -22,7 +24,7 @@ export default function Composer({ onSend }: Props) {
     const ta = taRef.current;
     if (!ta) return;
     ta.style.height = "0px";
-    ta.style.height = `${Math.min(MAX_TEXT_HEIGHT, Math.max(MIN_TEXT_HEIGHT, ta.scrollHeight))}px`;
+    ta.style.height = `${Math.min(MAX_TEXT_HEIGHT, Math.max(LINE, ta.scrollHeight))}px`;
   }, [value]);
 
   const submit = () => {
@@ -33,7 +35,7 @@ export default function Composer({ onSend }: Props) {
 
   return (
     <div
-      className="cursor-text rounded-[12.8px] border border-[#ebebeb] bg-white shadow-[0_1.6px_3.2px_rgba(0,0,0,0.04),0_6.4px_19.2px_rgba(0,0,0,0.09)]"
+      className="relative flex min-h-[100px] w-full cursor-text flex-col justify-between gap-3 rounded-2xl border-[0.8px] border-[#ebebeb] bg-white p-3 shadow-[0_42px_12.5px_rgba(0,0,0,0.02),0_19px_9.5px_rgba(0,0,0,0.03),0_5px_5px_rgba(0,0,0,0.03)] backdrop-blur-[50px]"
       onClick={(e) => {
         if (e.target === e.currentTarget) taRef.current?.focus();
       }}
@@ -51,36 +53,52 @@ export default function Composer({ onSend }: Props) {
         }}
         placeholder={BRAND.replyPlaceholder}
         aria-label={BRAND.replyPlaceholder}
-        className="thin-scroll block w-full resize-none bg-transparent px-[12px] pt-[12.8px] text-[14.8px] leading-[20.8px] text-[#212121] outline-none placeholder:text-[#6b7280]"
-        style={{ height: MIN_TEXT_HEIGHT }}
+        className="thin-scroll block w-full resize-none border-0 bg-transparent text-[15px] font-normal leading-6 text-[#212121] outline-none placeholder:text-[#6f7173]"
+        style={{ height: LINE }}
       />
-      <div className="mt-[4px] flex items-center justify-between pb-[12px] pl-[13.6px] pr-[12px]">
+      <div className="flex w-full items-end justify-between gap-1.5">
         <button
           type="button"
-          aria-label="Add attachment"
-          className="flex h-[28.8px] w-[28.8px] items-center justify-center rounded-full text-[#374151] transition-colors hover:bg-black/5"
+          aria-label="Attach files"
+          onClick={() => fileRef.current?.click()}
+          className="relative inline-flex size-8 items-center justify-center rounded-full text-[#6f7173] outline-none transition-[opacity,filter,transform,background-color] duration-100 hover:bg-black/[0.06] focus-visible:ring-2 focus-visible:ring-[#1a8dff] active:scale-95"
         >
-          <Plus className="h-[16px] w-[16px]" strokeWidth={1.5} />
+          <PlusThin className="size-3" />
         </button>
-        <div className="flex items-center gap-[9.6px]">
+        <input
+          ref={fileRef}
+          type="file"
+          multiple
+          accept="image/*,video/*,audio/*"
+          className="hidden"
+          onChange={(e) => {
+            const n = e.target.files?.length ?? 0;
+            if (n) notify(`${n} ${n === 1 ? "file" : "files"} attached (uploads aren't connected in this preview)`);
+            e.target.value = "";
+          }}
+        />
+        <div className="flex items-center gap-2">
           <button
             type="button"
             aria-label="Voice input"
-            className="flex h-[28.8px] w-[28.8px] items-center justify-center rounded-full text-[#1f2937] transition-colors hover:bg-black/5"
+            onClick={() => notify("Voice input isn't available in this preview.")}
+            className="relative inline-flex size-8 items-center justify-center rounded-full text-[#6f7173] outline-none transition-[opacity,filter,transform,background-color] duration-100 hover:bg-black/[0.06] focus-visible:ring-2 focus-visible:ring-[#1a8dff] active:scale-95"
           >
-            <Mic className="h-[15.2px] w-[15.2px]" strokeWidth={2} />
+            <MicIcon className="h-4 w-3" />
           </button>
           <button
             type="button"
             onClick={submit}
             disabled={!hasText}
-            aria-label="Send message"
+            aria-label="Send"
             className={clsx(
-              "flex h-[32px] w-[32px] items-center justify-center rounded-full text-white transition-colors",
-              hasText ? "bg-[#212121] hover:bg-black" : "cursor-default bg-[#d4d4d4]",
+              "relative inline-flex size-8 items-center justify-center rounded-full bg-[#212121] text-[#ebebeb] shadow-[0_0.636px_0.318px_rgba(0,0,0,0.1)] outline-none transition-[opacity,filter,transform] duration-100 focus-visible:ring-2 focus-visible:ring-[#1a8dff]",
+              hasText ? "hover:brightness-125 active:scale-95" : "cursor-default opacity-20",
             )}
           >
-            <ArrowUp className="h-[14.4px] w-[14.4px]" strokeWidth={2} />
+            <span className="inline-flex size-[17.5px] items-center justify-center">
+              <SendArrow className="size-4" />
+            </span>
           </button>
         </div>
       </div>

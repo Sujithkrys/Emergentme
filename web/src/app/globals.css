@@ -1,15 +1,32 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
+  --background: #fafbfc; /* app canvas rgb(250,251,252) */
   --foreground: #0f172a;
   --muted: #6b7280;
   --line: #e5e7eb;
-  --chrome: #d4d5d8; /* top bar grey on Home */
+  --chrome: #cecece; /* top bar grey glass on Home (composited) */
   --accent: #006be8; /* primary blue (Share, active nav) */
-  --credit-bg: #fde68a;
-  --credit-fg: #1f2937;
+  --credit-bg: #ffea80; /* Buy Credits pill */
+  --credit-fg: #4d2e0f;
   --bubble: #e8f0fb; /* user chat bubble */
+
+  /* shared tokens measured from the reference */
+  --ink: #2e3133; /* strong text rgb(46,49,51) */
+  --ink-meta: #8a9199; /* secondary text rgb(138,145,153) */
+  --ink-icon: #8a9299; /* menu icon grey */
+  --border-subtle: #e6e9eb; /* rgb(230,233,235) */
+  --surface: #ffffff;
+  --surface-muted: #f3f4f5; /* rgb(243,244,245) */
+  --surface-sunken: #edeff2; /* rgb(237,239,242) */
+  --tab-active: #fafbfc;
+  --success: #1f991f; /* rgb(31,153,31) */
+  --danger: #f93956;
+  --brand-blue: #0066cc;
+  --btn-dark: #2e3133;
+  --overlay: rgba(0, 0, 0, 0.45);
+  --shadow-popover: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 24px 32px -8px rgba(0, 0, 0, 0.06);
+  --shadow-tooltip: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 @theme inline {
@@ -21,13 +38,15 @@
   --color-accent: var(--accent);
   --color-credit: var(--credit-bg);
   --color-bubble: var(--bubble);
+  --color-ink: var(--ink);
+  --color-ink-meta: var(--ink-meta);
+  --color-border-subtle: var(--border-subtle);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-success: var(--success);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-}
-
-/* Global UI scale: rem-based Tailwind classes scale with this. */
-html {
-  font-size: 80%;
+  --font-jetbrains: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
 }
 
 html,
@@ -41,7 +60,7 @@ body {
   font-family: var(--font-sans);
 }
 
-/* Faint grid + soft blue glow used behind the Home page */
+/* Faint 56px grid + soft blue glow used behind the Home page */
 .bg-studio-grid {
   background-color: #fff;
   background-image:
@@ -52,16 +71,154 @@ body {
   background-size: auto, auto, 56px 56px, 56px 56px;
 }
 
-/* Dotted canvas background used in the project canvas panel */
+/* Dotted canvas background used in the project canvas panel (10px pitch) */
 .bg-canvas-dots {
   background-color: #fff;
-  background-image: radial-gradient(rgba(0, 0, 0, 0.06) 1px, transparent 1px);
-  background-size: 9.6px 9.6px;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.1) 0.8px, transparent 0.9px);
+  background-size: 10px 10px;
 }
 
-/* Sky gradient top bar used inside a project tab */
+/* ---------------------------------------------------------------- */
+/* Top bar backgrounds                                               */
+/* ---------------------------------------------------------------- */
+
+/* Home: grey glass */
+.bg-glass-chrome {
+  background-color: rgba(246, 244, 240, 0.498);
+  background-image: linear-gradient(rgba(142, 142, 142, 0.4), rgba(142, 142, 142, 0.4));
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* Project tab: bright blurred cloud sky (CSS only, no image) */
 .bg-sky-chrome {
-  background: linear-gradient(100deg, #3b82f6 0%, #93c5fd 40%, #bfdbfe 70%, #60a5fa 100%);
+  background-color: rgb(122, 181, 241);
+  background-image:
+    radial-gradient(110px 70px at 100px 35%, rgba(205, 229, 250, 0.4), rgba(205, 229, 250, 0) 100%),
+    radial-gradient(160px 30px at 90px 100%, rgba(205, 229, 250, 0.55), rgba(205, 229, 250, 0) 100%),
+    radial-gradient(120px 80px at 280px 40%, rgba(205, 229, 250, 0.56), rgba(205, 229, 250, 0) 100%),
+    radial-gradient(150px 90px at 470px 45%, rgba(205, 229, 250, 0.82), rgba(205, 229, 250, 0) 100%),
+    radial-gradient(90px 70px at 610px 30%, rgba(205, 229, 250, 0.4), rgba(205, 229, 250, 0) 100%),
+    radial-gradient(130px 80px at 815px 40%, rgba(205, 229, 250, 0.75), rgba(205, 229, 250, 0) 100%),
+    radial-gradient(110px 80px at 1050px 75%, rgba(205, 229, 250, 0.8), rgba(205, 229, 250, 0) 100%),
+    radial-gradient(100px 60px at 1120px 20%, rgba(205, 229, 250, 0.45), rgba(205, 229, 250, 0) 100%),
+    radial-gradient(120px 80px at 1320px 45%, rgba(205, 229, 250, 0.62), rgba(205, 229, 250, 0) 100%),
+    radial-gradient(90px 60px at 1500px 20%, rgba(205, 229, 250, 0.2), rgba(205, 229, 250, 0) 100%),
+    linear-gradient(100deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0.05));
+}
+
+/* Active project tab: 1px hairline that fades out halfway down */
+.tab-edge {
+  padding: 1px;
+  background: linear-gradient(rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0) 50%);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+/* Active Home tab: soft blue glow from the top */
+.tab-home-glow {
+  background-image:
+    radial-gradient(55% 45% at 50% -5%, rgb(191, 219, 254), rgba(0, 0, 0, 0) 70%),
+    radial-gradient(32% 30% at 50% 44%, rgb(199, 210, 254), rgba(0, 0, 0, 0) 72%);
+}
+
+/* Diagonal shine that sweeps across the Buy Credits pill now and then */
+.shimmer-stripes-delayed {
+  background-image: linear-gradient(
+    135deg,
+    rgba(0, 0, 0, 0) 0,
+    rgba(0, 0, 0, 0) 46%,
+    rgba(255, 255, 255, 0.9) 46%,
+    rgba(255, 255, 255, 0.9) 49%,
+    rgba(255, 255, 255, 0.55) 49%,
+    rgba(255, 255, 255, 0.55) 53%,
+    rgba(0, 0, 0, 0) 53%
+  );
+  background-repeat: no-repeat;
+  background-size: 300% 100%;
+  background-position: 150% 0;
+  animation: shimmer-stripes 8s ease-in-out 3s infinite;
+}
+
+@keyframes shimmer-stripes {
+  0% {
+    background-position: 150% 0;
+  }
+  14%,
+  100% {
+    background-position: -50% 0;
+  }
+}
+
+/* Pulsing status dot on the active project tab */
+.animate-status-pulse {
+  box-shadow: 0 0 0 2.128px rgba(31, 153, 31, 0.282);
+  animation: status-pulse 2s ease-in-out infinite;
+}
+
+@keyframes status-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2.128px rgba(31, 153, 31, 0.282);
+  }
+  50% {
+    box-shadow: 0 0 0 3px rgba(31, 153, 31, 0.16);
+  }
+}
+
+/* Shell popover / modal entrance animations */
+.shell-menu-in {
+  animation: shell-menu-in 150ms ease-out;
+}
+.shell-modal-in {
+  animation: shell-modal-in 180ms ease-out;
+}
+.shell-fade-in {
+  animation: shell-fade-in 180ms ease-out;
+}
+.shell-pop-in {
+  animation: shell-pop-in 180ms ease-out;
+}
+
+@keyframes shell-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.95);
+  }
+}
+@keyframes shell-modal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+@keyframes shell-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes shell-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer-stripes-delayed,
+  .animate-status-pulse,
+  .shell-menu-in,
+  .shell-modal-in,
+  .shell-fade-in,
+  .shell-pop-in {
+    animation: none;
+  }
 }
 
 /* Thin scrollbars */

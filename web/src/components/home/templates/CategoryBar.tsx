@@ -1,77 +1,98 @@
 "use client";
 
+import { useLayoutEffect, useRef, useState } from "react";
 import clsx from "clsx";
-import { Bookmark } from "lucide-react";
 import type { TemplateCategory } from "@/lib/types";
+import { BookmarkIcon } from "./icons";
 
 interface Props {
   categories: { id: TemplateCategory; label: string }[];
-  /** Highlighted category, or null when the saved view is open */
-  activeId: TemplateCategory | null;
+  /** Highlighted category (ignored while the saved view is open) */
+  activeId: TemplateCategory;
   savedActive: boolean;
-  savedCount: number;
   onSelect: (id: TemplateCategory) => void;
   onToggleSaved: () => void;
 }
 
-/** Floating grey pill bar: saved toggle, divider, then category pills. */
+/**
+ * Grey pill bar: bookmark filter, divider, category pills. The black active
+ * pill is a single element that slides to the selected button.
+ */
 export default function CategoryBar({
   categories,
   activeId,
   savedActive,
-  savedCount,
   onSelect,
   onToggleSaved,
 }: Props) {
+  const barRef = useRef<HTMLDivElement>(null);
+  const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
+  const activeKey = savedActive ? "saved" : activeId;
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      const bar = barRef.current;
+      const btn = bar?.querySelector<HTMLButtonElement>(`[data-key="${activeKey}"]`);
+      if (!bar || !btn) return;
+      setPill({ x: btn.offsetLeft, w: btn.offsetWidth });
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [activeKey]);
+
   return (
-    <nav
+    <div
+      ref={barRef}
+      role="tablist"
       aria-label="Template categories"
-      className="pointer-events-auto flex h-12 max-w-full items-center overflow-x-auto rounded-[11.2px] border border-[#ebebeb] bg-[#f5f5f5] p-1 shadow-[0_4.8px_12.8px_-1.6px_rgba(0,0,0,0.10),0_1px_2.4px_rgba(0,0,0,0.10)] no-scrollbar"
+      className="no-scrollbar pointer-events-auto relative flex max-w-full items-center overflow-x-auto rounded-[12px] bg-[#f5f5f5] p-[4px] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.04),0_6px_18px_-8px_rgba(0,0,0,0.35)]"
     >
+      {pill && (
+        <i
+          aria-hidden
+          className="pointer-events-none absolute left-0 top-[4px] z-0 h-[32px] rounded-[8px] border-[0.8px] border-[#1c1c1c] bg-[linear-gradient(#1c1c1c,#060606)] shadow-[0_2px_2px_rgba(0,0,0,0.05)] transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          style={{ transform: `translateX(${pill.x}px)`, width: pill.w }}
+        />
+      )}
+
       <button
+        data-key="saved"
         type="button"
+        role="tab"
+        aria-selected={savedActive}
+        aria-label="Saved"
+        title="Saved"
         onClick={onToggleSaved}
-        aria-pressed={savedActive}
-        aria-label="Saved templates"
-        title="Saved templates"
         className={clsx(
-          "relative ml-[4px] flex h-10 w-10 shrink-0 items-center justify-center rounded-[7.2px] transition",
-          savedActive ? "bg-black text-white" : "text-zinc-600 hover:bg-black/[0.05] hover:text-zinc-900",
+          "relative z-[1] flex h-[28px] w-[40px] shrink-0 items-center justify-center rounded-[8px] transition-colors duration-200",
+          savedActive ? "text-[#fafafa]" : "text-[#6f7173] hover:bg-black/[0.04] hover:text-[#1c1c1c]",
         )}
       >
-        <Bookmark size={15.2} strokeWidth={1.9} className={clsx(savedActive && "fill-white")} />
-        {savedCount > 0 && !savedActive && (
-          <span className="absolute right-[5.6px] top-[5.6px] h-[5.6px] w-[5.6px] rounded-full bg-accent ring-2 ring-[#f5f5f5]" />
-        )}
+        <BookmarkIcon size={16} />
       </button>
 
-      <span aria-hidden className="mx-[8px] h-6 w-px shrink-0 bg-zinc-200" />
+      <span aria-hidden className="mx-[6px] h-[16px] w-px shrink-0 bg-black/[0.1]" />
 
       {categories.map((c) => {
         const active = !savedActive && c.id === activeId;
         return (
           <button
             key={c.id}
+            data-key={c.id}
             type="button"
+            role="tab"
+            aria-selected={active}
             onClick={() => onSelect(c.id)}
-            aria-current={active ? "true" : undefined}
             className={clsx(
-              "h-10 shrink-0 whitespace-nowrap rounded-[7.2px] px-[11.2px] text-[14.4px] leading-none transition-colors duration-200",
-              active
-                ? "bg-black font-medium text-white"
-                : "text-zinc-500 hover:bg-black/[0.05] hover:text-zinc-900",
+              "relative z-[1] flex h-[32px] shrink-0 items-center whitespace-nowrap rounded-[8px] px-[12px] py-[6px] text-[14.07px] font-medium leading-[20px] transition-colors duration-200",
+              active ? "text-[#fafafa]" : "text-[#6f7173] hover:bg-black/[0.04] hover:text-[#1c1c1c]",
             )}
           >
-            {/* Invisible medium-weight copy reserves width so the bar never shifts */}
-            <span
-              data-label={c.label}
-              className="grid after:invisible after:col-start-1 after:row-start-1 after:h-0 after:font-medium after:content-[attr(data-label)]"
-            >
-              <span className="col-start-1 row-start-1">{c.label}</span>
-            </span>
+            {c.label}
           </button>
         );
       })}
-    </nav>
+    </div>
   );
 }

@@ -2,11 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
-import { Bookmark } from "lucide-react";
 import CategoryBar from "./CategoryBar";
-import TemplateGrid from "./TemplateGrid";
+import TemplateGrid, { TemplateWrap } from "./TemplateGrid";
 import MyVideos from "./MyVideos";
-import { MY_VIDEOS_COUNT, TEMPLATE_CATEGORIES, TEMPLATES } from "@/lib/mock-data";
+import SavedEmpty from "./SavedEmpty";
+import { ALL_TILES, GALLERY, MY_VIDEO_ITEMS, type GalleryTile, type MyVideoItem } from "./data";
 import type { Template, TemplateCategory } from "@/lib/types";
 
 export interface TemplatesSectionProps {
@@ -18,50 +18,50 @@ export interface TemplatesSectionProps {
 type TopTab = "templates" | "videos";
 
 /** Where the sticky category bar rests, measured from the top of the scroller. */
-const STICKY_TOP = 40;
-/** A section becomes "current" once its heading passes this line (below the bar). */
-const SPY_LINE = 192;
-/** Where a section heading lands after clicking its pill (just under the bar). */
-const SCROLL_TARGET = 113.6;
+const STICKY_TOP = 38;
+/** A section becomes current once its heading passes this line. */
+const SPY_LINE = 200;
+/** Where a section heading lands after clicking its pill (36px under the bar). */
+const SCROLL_TARGET = STICKY_TOP + 40 + 36;
+/** Where the tabs land when a view switch needs to bring them back into view. */
+const TABS_TARGET = 18;
 
-const TEMPLATES_BY_CATEGORY = TEMPLATE_CATEGORIES.map((c) => ({
-  ...c,
-  templates: TEMPLATES.filter((t) => t.category === c.id),
-})).filter((c) => c.templates.length > 0);
+/** Card height in the saved view (same as a P-L-L-P gallery row). */
+const SAVED_TILE_HEIGHT = 313;
+
+const CATEGORY_PILLS = GALLERY.map(({ id, label }) => ({ id, label }));
 
 export default function TemplatesSection({ onUseTemplate, scrollRoot }: TemplatesSectionProps) {
   const [tab, setTab] = useState<TopTab>("templates");
-  const [activeId, setActiveId] = useState<TemplateCategory>(TEMPLATES_BY_CATEGORY[0].id);
+  const [activeId, setActiveId] = useState<TemplateCategory>(GALLERY[0].id);
   const [savedOnly, setSavedOnly] = useState(false);
   const [savedIds, setSavedIds] = useState<Set<string>>(() => new Set());
+  const [videos, setVideos] = useState<MyVideoItem[]>(MY_VIDEO_ITEMS);
 
-  const sectionRefs = useRef<Partial<Record<TemplateCategory, HTMLElement | null>>>({});
-  const headerRef = useRef<HTMLDivElement>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const headingRefs = useRef<Partial<Record<TemplateCategory, HTMLElement | null>>>({});
   /** While a click-triggered smooth scroll runs, scroll-spy must not fight it. */
-  const lockRef = useRef<number>(0);
-  /** Category to scroll to once the category sections have rendered again. */
+  const lockRef = useRef(0);
+  /** Category to scroll to once the sections have rendered again. */
   const pendingRef = useRef<TemplateCategory | null>(null);
 
   const showSections = tab === "templates" && !savedOnly;
 
-  const scrollToCategory = (id: TemplateCategory) => {
-    const root = scrollRoot.current;
-    const el = headingOf(sectionRefs.current[id]);
-    if (!root || !el) return;
-    lockRef.current = Date.now() + 1000;
-    smoothScroll(root, offsetIn(root, el) - SCROLL_TARGET);
+  const scrollToHeading = (id: TemplateCategory) => {
+    lockRef.current = Date.now() + 1200;
+    scrollHeadingIntoPlace(scrollRoot.current, headingRefs.current[id]);
   };
 
   /** Keep the tabs in view when switching views from deep in the gallery. */
-  const revealHeader = () => {
+  const revealTabs = () => {
     const root = scrollRoot.current;
-    const header = headerRef.current;
-    if (!root || !header) return;
-    const y = offsetIn(root, header);
-    if (root.scrollTop > y) smoothScroll(root, y - 19.2);
+    const tabs = tabsRef.current;
+    if (!root || !tabs) return;
+    const y = offsetIn(root, tabs) - TABS_TARGET;
+    if (root.scrollTop > y) root.scrollTo({ top: y, behavior: "smooth" });
   };
 
-  // Scroll-spy: highlight the section whose top has passed the spy line.
+  // Scroll-spy: highlight the last section whose heading has passed the spy line.
   useEffect(() => {
     const root = scrollRoot.current;
     if (!root || !showSections) return;
@@ -71,17 +71,10 @@ export default function TemplatesSection({ onUseTemplate, scrollRoot }: Template
       frame = 0;
       if (Date.now() < lockRef.current) return;
       const rootTop = root.getBoundingClientRect().top;
-      let current = TEMPLATES_BY_CATEGORY[0].id;
-      for (const c of TEMPLATES_BY_CATEGORY) {
-        const el = headingOf(sectionRefs.current[c.id]);
-        if (el && el.getBoundingClientRect().top - rootTop <= SPY_LINE) current = c.id;
-      }
-      // The last sections can't reach the spy line; treat the bottom as the last one.
-      const atBottom = root.scrollTop + root.clientHeight >= root.scrollHeight - 2;
-      const last = TEMPLATES_BY_CATEGORY[TEMPLATES_BY_CATEGORY.length - 1];
-      const lastEl = sectionRefs.current[last.id];
-      if (atBottom && lastEl && lastEl.getBoundingClientRect().top < root.getBoundingClientRect().bottom) {
-        current = last.id;
+      let current = GALLERY[0].id;
+      for (const s of GALLERY) {
+        const el = headingRefs.current[s.id];
+        if (el && el.getBoundingClientRect().top - rootTop <= SPY_LINE) current = s.id;
       }
       setActiveId((prev) => (prev === current ? prev : current));
     };
@@ -91,8 +84,10 @@ export default function TemplatesSection({ onUseTemplate, scrollRoot }: Template
     };
     const onScrollEnd = () => {
       lockRef.current = 0;
+      update();
     };
 
+    update();
     root.addEventListener("scroll", onScroll, { passive: true });
     root.addEventListener("scrollend", onScrollEnd);
     return () => {
@@ -102,17 +97,15 @@ export default function TemplatesSection({ onUseTemplate, scrollRoot }: Template
     };
   }, [scrollRoot, showSections]);
 
-  // After leaving the saved view, scroll to the category that was clicked.
+  // After leaving the saved view, scroll to the category that was picked.
   useEffect(() => {
     if (!showSections || !pendingRef.current) return;
     const id = pendingRef.current;
     pendingRef.current = null;
+    const headings = headingRefs.current;
     const raf = requestAnimationFrame(() => {
-      const root = scrollRoot.current;
-      const el = headingOf(sectionRefs.current[id]);
-      if (!root || !el) return;
-      lockRef.current = Date.now() + 1000;
-      smoothScroll(root, offsetIn(root, el) - SCROLL_TARGET);
+      lockRef.current = Date.now() + 1200;
+      scrollHeadingIntoPlace(scrollRoot.current, headings[id]);
     });
     return () => cancelAnimationFrame(raf);
   }, [showSections, scrollRoot]);
@@ -120,21 +113,22 @@ export default function TemplatesSection({ onUseTemplate, scrollRoot }: Template
   const handleSelect = (id: TemplateCategory) => {
     setActiveId(id);
     if (savedOnly) {
+      lockRef.current = Date.now() + 1200;
       pendingRef.current = id;
       setSavedOnly(false);
       return;
     }
-    scrollToCategory(id);
+    scrollToHeading(id);
   };
 
   const handleToggleSaved = () => {
     setSavedOnly((v) => !v);
-    revealHeader();
+    revealTabs();
   };
 
   const handleTab = (next: TopTab) => {
     setTab(next);
-    revealHeader();
+    revealTabs();
   };
 
   const toggleSave = useCallback((id: string) => {
@@ -146,91 +140,110 @@ export default function TemplatesSection({ onUseTemplate, scrollRoot }: Template
     });
   }, []);
 
-  const savedTemplates = useMemo(() => TEMPLATES.filter((t) => savedIds.has(t.id)), [savedIds]);
+  const savedTiles = useMemo(() => {
+    const seen = new Set<string>();
+    const tiles: GalleryTile[] = [];
+    for (const t of ALL_TILES) {
+      if (savedIds.has(t.template.id) && !seen.has(t.template.id)) {
+        seen.add(t.template.id);
+        tiles.push(t);
+      }
+    }
+    return tiles;
+  }, [savedIds]);
 
   return (
-    <section aria-label="Templates" className="pt-[48px]">
+    <section aria-label="Templates and videos" className="pt-[48px]">
       {/* Top-level underline tabs */}
-      <div ref={headerRef} className="flex items-end justify-center gap-[24px]" role="tablist">
-        <TopTabButton active={tab === "templates"} onClick={() => handleTab("templates")}>
-          Templates
-        </TopTabButton>
-        <TopTabButton active={tab === "videos"} onClick={() => handleTab("videos")}>
-          My videos
-          <span
-            className={clsx(
-              "ml-[8px] inline-flex h-[17.6px] min-w-[20.8px] items-center justify-center rounded-full px-2 text-[11.2px] font-medium tabular-nums",
-              tab === "videos" ? "bg-zinc-900 text-white" : "bg-[#e3e6f0] text-zinc-500",
-            )}
-          >
-            {MY_VIDEOS_COUNT}
-          </span>
-        </TopTabButton>
+      <div ref={tabsRef} className="flex justify-center">
+        <div role="tablist" className="flex gap-[24px] pb-[8px]">
+          <TopTab active={tab === "templates"} onClick={() => handleTab("templates")}>
+            Templates
+          </TopTab>
+          <TopTab active={tab === "videos"} onClick={() => handleTab("videos")}>
+            My videos
+            <span className="rounded-[10px] bg-black/[0.06] px-[7px] py-px text-[12.06px] font-medium leading-[16px] tabular-nums text-[#6f7173]">
+              {videos.length}
+            </span>
+          </TopTab>
+        </div>
       </div>
 
       {tab === "videos" ? (
-        <MyVideos />
+        <MyVideos
+          videos={videos}
+          onRename={(id, title) =>
+            setVideos((list) => list.map((v) => (v.id === id ? { ...v, title } : v)))
+          }
+          onDelete={(id) => setVideos((list) => list.filter((v) => v.id !== id))}
+        />
       ) : (
-        <div className="relative mt-[20.8px]">
+        <div className="relative mt-[12px]">
           {/* Sticky floating category bar */}
           <div
-            className="pointer-events-none sticky z-30 flex justify-center px-4"
+            className="pointer-events-none sticky z-30 flex justify-center px-[12px]"
             style={{ top: STICKY_TOP }}
           >
             <CategoryBar
-              categories={TEMPLATES_BY_CATEGORY}
+              categories={CATEGORY_PILLS}
               activeId={activeId}
               savedActive={savedOnly}
-              savedCount={savedIds.size}
               onSelect={handleSelect}
               onToggleSaved={handleToggleSaved}
             />
           </div>
 
           {savedOnly ? (
-            <div className="pt-[40px]">
-              <SectionHeader
-                heading="Saved"
-                subheading="Templates you bookmarked to come back to later"
-              />
-              {savedTemplates.length > 0 ? (
-                <TemplateGrid
-                  templates={savedTemplates}
-                  savedIds={savedIds}
-                  onToggleSave={toggleSave}
-                  onUse={onUseTemplate}
+            savedTiles.length > 0 ? (
+              <div className="pb-[125px] pt-[36px]">
+                <SectionHeading
+                  heading="Saved"
+                  subheading="Templates you bookmarked, ready when you are"
                 />
-              ) : (
-                <div className="mx-[8px] flex flex-col items-center justify-center rounded-[11.2px] border border-dashed border-zinc-300 bg-white/60 py-20 text-center">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-zinc-100 text-zinc-500">
-                    <Bookmark size={17.6} />
-                  </span>
-                  <p className="mt-4 text-[13.6px] font-medium text-zinc-900">No saved templates yet</p>
-                  <p className="mt-1 text-[12px] text-zinc-500">
-                    Hover a template and tap the bookmark to keep it here.
-                  </p>
-                </div>
-              )}
-            </div>
-          ) : (
-            TEMPLATES_BY_CATEGORY.map((c, i) => (
-              <div
-                key={c.id}
-                id={`templates-${c.id}`}
-                ref={(el) => {
-                  sectionRefs.current[c.id] = el;
-                }}
-                className={i === 0 ? "pt-[36.8px]" : "pt-[54.4px]"}
-              >
-                <SectionHeader heading={c.heading} subheading={c.subheading} />
-                <TemplateGrid
-                  templates={c.templates}
+                <TemplateWrap
+                  tiles={savedTiles}
+                  height={SAVED_TILE_HEIGHT}
                   savedIds={savedIds}
                   onToggleSave={toggleSave}
                   onUse={onUseTemplate}
                 />
               </div>
-            ))
+            ) : (
+              <div className="pb-[194px] pt-[89px]">
+                <SavedEmpty
+                  onBrowse={() => {
+                    setActiveId(GALLERY[0].id);
+                    lockRef.current = Date.now() + 1200;
+                    pendingRef.current = GALLERY[0].id;
+                    setSavedOnly(false);
+                  }}
+                />
+              </div>
+            )
+          ) : (
+            <div className="pb-[125px]">
+              {GALLERY.map((s, i) => (
+                <div
+                  key={s.id}
+                  id={`templates-${s.id}`}
+                  className={i === 0 ? "pt-[36px]" : "pt-[54px]"}
+                >
+                  <SectionHeading
+                    ref={(el) => {
+                      headingRefs.current[s.id] = el;
+                    }}
+                    heading={s.heading}
+                    subheading={s.subheading}
+                  />
+                  <TemplateGrid
+                    rows={s.rows}
+                    savedIds={savedIds}
+                    onToggleSave={toggleSave}
+                    onUse={onUseTemplate}
+                  />
+                </div>
+              ))}
+            </div>
           )}
         </div>
       )}
@@ -238,20 +251,16 @@ export default function TemplatesSection({ onUseTemplate, scrollRoot }: Template
   );
 }
 
+function scrollHeadingIntoPlace(root: HTMLElement | null, el: HTMLElement | null | undefined) {
+  if (!root || !el) return;
+  root.scrollTo({ top: Math.max(0, offsetIn(root, el) - SCROLL_TARGET), behavior: "smooth" });
+}
+
 function offsetIn(root: HTMLElement, el: HTMLElement) {
   return el.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop;
 }
 
-function smoothScroll(root: HTMLElement, y: number) {
-  root.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
-}
-
-/** Sections are measured by their heading so padding changes don't shift the targets. */
-function headingOf(section: HTMLElement | null | undefined): HTMLElement | null {
-  return (section?.firstElementChild as HTMLElement | null) ?? section ?? null;
-}
-
-function TopTabButton({
+function TopTab({
   active,
   onClick,
   children,
@@ -267,15 +276,15 @@ function TopTabButton({
       aria-selected={active}
       onClick={onClick}
       className={clsx(
-        "relative flex items-center pb-[8.8px] text-[16px] leading-7 transition-colors",
-        active ? "text-zinc-900" : "text-zinc-500 hover:text-zinc-800",
+        "relative flex items-center gap-[7px] pb-[8px] text-[16.07px] font-medium leading-[24px] tracking-[-0.16px] transition-colors duration-200",
+        active ? "text-[#1c1c1c]" : "text-[#6f7173] hover:text-[#1c1c1c]",
       )}
     >
       {children}
       <span
         aria-hidden
         className={clsx(
-          "absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-zinc-900 transition-opacity",
+          "absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#1c1c1c] transition-opacity duration-200",
           active ? "opacity-100" : "opacity-0",
         )}
       />
@@ -283,11 +292,23 @@ function TopTabButton({
   );
 }
 
-function SectionHeader({ heading, subheading }: { heading: string; subheading: string }) {
+function SectionHeading({
+  ref,
+  heading,
+  subheading,
+}: {
+  ref?: React.Ref<HTMLHeadingElement>;
+  heading: string;
+  subheading: string;
+}) {
   return (
-    <header className="px-[24px] pb-8">
-      <h2 className="text-[16px] font-medium leading-7 text-zinc-900">{heading}</h2>
-      <p className="mt-[5.6px] text-[13.6px] leading-6 text-zinc-500">{subheading}</p>
-    </header>
+    <h3 ref={ref} className="mb-[23px] flex px-[24px]">
+      <span className="flex flex-col gap-[4px]">
+        <b className="text-[16.07px] font-medium leading-[24px] tracking-[-0.16px] text-[#1c1c1c]">
+          {heading}
+        </b>
+        <small className="text-[14.07px] font-normal leading-[20px] text-[#6f7173]">{subheading}</small>
+      </span>
+    </h3>
   );
 }

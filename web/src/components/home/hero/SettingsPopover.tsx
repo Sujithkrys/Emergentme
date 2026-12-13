@@ -1,93 +1,88 @@
 "use client";
 
 import clsx from "clsx";
-import type { AspectFormat, Resolution, VideoSettings } from "@/lib/types";
-
-export const RESOLUTIONS: { id: Resolution; label: string }[] = [
-  { id: "auto", label: "Auto" },
-  { id: "720p", label: "720P" },
-  { id: "1080p", label: "1080P" },
-];
-
-export const FORMATS: { id: AspectFormat; label: string; ratio?: string; w: number; h: number }[] = [
-  { id: "auto", label: "Auto", w: 9.6, h: 9.6 },
-  { id: "9:16", label: "Social story", ratio: "9:16", w: 8, h: 11.2 },
-  { id: "3:4", label: "Portrait", ratio: "3:4", w: 8, h: 10.4 },
-  { id: "1:1", label: "Square", ratio: "1:1", w: 9.6, h: 9.6 },
-  { id: "16:9", label: "Landscape", ratio: "16:9", w: 12, h: 8.8 },
-];
+import type { VideoSettings } from "@/lib/types";
+import { FORMATS, RESOLUTIONS } from "./data";
+import { FormatGlyph } from "./icons";
 
 interface Props {
   value: VideoSettings;
   onChange: (next: VideoSettings) => void;
 }
 
-function FormatIcon({ id, w, h }: { id: AspectFormat; w: number; h: number }) {
-  return (
-    <span className="flex h-[12.8px] w-[12.8px] items-center justify-center" aria-hidden>
-      <span
-        className="relative flex items-center justify-center rounded-[2px] border-[1.2px] border-[#2a2a2a]"
-        style={{ width: w, height: h }}
-      >
-        {id === "auto" && <span className="h-[2.8px] w-[2.8px] rounded-full bg-[#2a2a2a]" />}
-      </span>
-    </span>
-  );
-}
+const LABEL = "px-2 pb-1 pt-2 text-[12px] font-medium leading-4 text-[#6f7173]";
 
+/** Resolution segmented control + format list, opened from the "Adaptive" button. */
 export default function SettingsPopover({ value, onChange }: Props) {
+  const resIndex = Math.max(
+    0,
+    RESOLUTIONS.findIndex((r) => r.id === value.resolution),
+  );
+
   return (
     <div
       role="dialog"
       aria-label="Video settings"
-      className="w-[240px] rounded-[12.8px] border border-[#e6e6e6] bg-white pb-[4px] pt-[12px] shadow-[0_8px_24px_-4.8px_rgba(15,23,42,0.14),0_1.6px_4.8px_rgba(15,23,42,0.05)]"
+      className="flex w-[240px] min-w-[8rem] flex-col rounded-[16px] border border-[#ebebeb] bg-white p-1 shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_24px_32px_-12px_rgba(0,0,0,0.06)]"
     >
-      <div className="px-[12.8px]">
-        <div className="text-[11.2px] leading-[16px] text-[#555]">Resolution</div>
-        <div className="mt-[5.6px] flex h-[34.4px] items-center rounded-[9.6px] bg-[#f0f0f0] p-[3.2px]">
-          {RESOLUTIONS.map((r) => {
-            const selected = value.resolution === r.id;
+      <div className="flex flex-col">
+        <div className={LABEL}>Resolution</div>
+        <div role="radiogroup" aria-label="Resolution" className="mx-2 mb-2 grid grid-cols-3 rounded-[12px] bg-[#ebebeb] p-1">
+          <span
+            aria-hidden
+            className="col-start-1 row-start-1 h-7 rounded-[8px] border border-[#ebebeb] bg-white shadow-[0_0_2px_rgba(0,0,0,0.04)] transition-transform duration-300 ease-out"
+            style={{ transform: `translateX(${resIndex * 100}%)` }}
+          />
+          {RESOLUTIONS.map((r, i) => {
+            const selected = i === resIndex;
             return (
               <button
                 key={r.id}
                 type="button"
-                aria-pressed={selected}
+                role="radio"
+                aria-checked={selected}
                 onClick={() => onChange({ ...value, resolution: r.id })}
                 className={clsx(
-                  "h-full flex-1 rounded-[7.2px] text-[13.6px] transition-all duration-150",
-                  selected
-                    ? "bg-white text-[#1f1f1f] shadow-[0_1px_1.6px_rgba(0,0,0,0.08)]"
-                    : "text-[#6b6b6b] hover:text-[#2a2a2a]",
+                  "relative z-10 row-start-1 flex h-7 min-w-0 items-center justify-center rounded-[8px] p-1 text-center text-[14px] font-medium leading-4 transition-colors duration-200",
+                  selected ? "text-[#212121]" : "text-[#6f7173] hover:text-[#212121]",
                 )}
+                style={{ gridColumnStart: i + 1 }}
               >
                 {r.label}
               </button>
             );
           })}
         </div>
-        <div className="mt-[8.8px] h-px bg-[#ececec]" />
-        <div className="mt-[7.2px] text-[11.2px] leading-[16px] text-[#555]">Format</div>
+        <div className="mx-2 h-px bg-[#ebebeb]" />
       </div>
-      <div className="mt-[4.8px] px-[4.8px]">
-        {FORMATS.map((f) => {
-          const selected = value.format === f.id;
-          return (
-            <button
-              key={f.id}
-              type="button"
-              aria-pressed={selected}
-              onClick={() => onChange({ ...value, format: f.id })}
-              className={clsx(
-                "mb-px flex h-[35.2px] w-full items-center gap-[8px] rounded-[9.6px] pl-[10.4px] pr-[8px] text-left transition-colors",
-                selected ? "bg-[#ebebeb]" : "hover:bg-[#f5f5f5]",
-              )}
-            >
-              <FormatIcon id={f.id} w={f.w} h={f.h} />
-              <span className="flex-1 text-[13.6px] text-[#1f1f1f]">{f.label}</span>
-              {f.ratio && <span className="text-[11.2px] text-[#555]">{f.ratio}</span>}
-            </button>
-          );
-        })}
+      <div className="flex flex-col">
+        <div className={clsx(LABEL, "flex items-center")}>Format</div>
+        <div role="radiogroup" aria-label="Format" className="flex flex-col">
+          {FORMATS.map((f) => {
+            const selected = value.format === f.id;
+            return (
+              <button
+                key={f.id}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                onClick={() => onChange({ ...value, format: f.id })}
+                className={clsx(
+                  "flex w-full items-center gap-2 rounded-[12px] p-2 text-left text-[14px] font-medium text-[#212121] outline-none transition-colors hover:bg-[#ebebeb] focus-visible:bg-[#ebebeb]",
+                  selected && "bg-[#ebebeb]",
+                )}
+              >
+                <FormatGlyph format={f.id} className="shrink-0" />
+                <span className="flex min-w-0 flex-1 items-center gap-2">
+                  <span className="min-w-0 flex-1 truncate leading-5">{f.label}</span>
+                  {f.ratio && (
+                    <span className="shrink-0 text-right text-[12px] leading-4 text-[#6f7173]">{f.ratio}</span>
+                  )}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

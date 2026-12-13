@@ -1,14 +1,17 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import clsx from "clsx";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { ChatItem, Project } from "@/lib/types";
 import UserMessage from "./UserMessage";
-import AgentRun from "./AgentRun";
+import { RunHeader, ToolGroup } from "./AgentRun";
 import AgentQuestion from "./AgentQuestion";
 import VideoResult from "./VideoResult";
+import Markdown from "./Markdown";
 import Composer from "./Composer";
 import CreditsBar from "./CreditsBar";
+import CreditsNotice from "./CreditsNotice";
+import { chatWithExtras } from "./data";
+import { openBuyCredits } from "@/components/shell/data";
 
 export interface DirectorChatProps {
   project: Project;
@@ -20,16 +23,29 @@ export interface DirectorChatProps {
   onOpenVideo: () => void;
 }
 
-/** Vertical gap (px) above an item, based on what precedes it. Tuned to the reference layout. */
-function gapBefore(prev: ChatItem | undefined, cur: ChatItem): number {
-  if (!prev) return 0;
-  if (cur.type === "user") return 28;
-  if (prev.type === "user") return 36.8;
-  if (prev.type === "agent-run") return 16;
-  if (cur.type === "agent-run") return 25.6;
-  if (prev.type === "agent-text" && cur.type === "agent-text") return 12;
-  if (cur.type === "video-result") return 16.8;
-  return 22.4;
+type UserItem = Extract<ChatItem, { type: "user" }>;
+type RunItem = Extract<ChatItem, { type: "agent-run" }>;
+type AgentItem = Exclude<ChatItem, UserItem | RunItem>;
+
+/** A user turn, or one director turn: an optional run header followed by its replies. */
+type Block =
+  | { kind: "user"; id: string; item: UserItem }
+  | { kind: "agent"; id: string; run?: RunItem; items: { item: AgentItem; index: number }[] };
+
+function toBlocks(chat: ChatItem[]): Block[] {
+  const blocks: Block[] = [];
+  chat.forEach((item, index) => {
+    if (item.type === "user") {
+      blocks.push({ kind: "user", id: item.id, item });
+    } else if (item.type === "agent-run") {
+      blocks.push({ kind: "agent", id: item.id, run: item, items: [] });
+    } else {
+      const last = blocks[blocks.length - 1];
+      if (last && last.kind === "agent") last.items.push({ item, index });
+      else blocks.push({ kind: "agent", id: item.id, items: [{ item, index }] });
+    }
+  });
+  return blocks;
 }
 
 /**
@@ -48,7 +64,13 @@ function answerFor(chat: ChatItem[], index: number, picked: Record<string, strin
 }
 
 export default function DirectorChat({ project, compact, onSend, onAnswer, onOpenVideo }: DirectorChatProps) {
-  const { chat } = project;
+  const chat = useMemo(() => chatWithExtras(project), [project]);
+  const blocks = useMemo(() => toBlocks(chat), [chat]);
+  const latestVideoId = useMemo(() => {
+    for (let i = chat.length - 1; i >= 0; i--) if (chat[i].type === "video-result") return chat[i].id;
+    return undefined;
+  }, [chat]);
+
   const scrollRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const lastLen = useRef(0);
@@ -58,6 +80,7 @@ export default function DirectorChat({ project, compact, onSend, onAnswer, onOpe
   /** While a smooth glide to the bottom is running, intermediate scroll positions don't unpin. */
   const glideUntil = useRef(0);
   const [picked, setPicked] = useState<Record<string, string>>({});
+  const { toast, notify } = useToast();
 
   // Keep the newest message in view: jump on mount and on layout switches, glide when messages are added.
   useLayoutEffect(() => {
@@ -79,8 +102,8 @@ export default function DirectorChat({ project, compact, onSend, onAnswer, onOpe
     prevCompact.current = compact;
   }, [chat.length, compact]);
 
-  // Width changes (canvas opening/closing, window resize) and late layout (fonts, expanding runs)
-  // change the content height; stay at the bottom if the reader was there.
+  // Width changes (canvas opening/closing, window resize) and late layout (fonts) change the content
+  // height; stay at the bottom if the reader was there.
   useEffect(() => {
     const el = scrollRef.current;
     const content = contentRef.current;
@@ -104,75 +127,130 @@ export default function DirectorChat({ project, compact, onSend, onAnswer, onOpe
     pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 32;
   };
 
-  const pad = compact ? "px-[17.6px]" : "px-[10.4px]";
-  // Message content stops ~12px short of the composer's right edge.
-  const listPad = compact ? "pl-[17.6px] pr-[26.4px]" : "pl-[10.4px] pr-[21.6px]";
+  // Opening runs or step details is the reader exploring: don't yank them back to the bottom.
+  const unpin = () => {
+    pinned.current = false;
+  };
+
+  const buyCredits = openBuyCredits;
+  const outOfCredits = project.credits <= 0;
+  const lastAgentBlock = blocks.length > 0 && blocks[blocks.length - 1].kind === "agent";
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-[#fafafa]">
+    <div className="relative flex h-full min-h-0 flex-col bg-[#fafafa]">
       <div
         ref={scrollRef}
         onScroll={handleScroll}
         data-chat-scroll
-        className={clsx(
-          "thin-scroll min-h-0 flex-1 overflow-y-auto pb-[19.2px]",
-          listPad,
-          compact ? "pt-[19.2px]" : "pt-[52.8px]",
-        )}
+        className="thin-scroll min-h-0 flex-1 overflow-y-auto pt-[52px]"
       >
-        <div ref={contentRef}>
-        {chat.map((item, i) => (
-          <div key={item.id} style={{ marginTop: gapBefore(chat[i - 1], item) }}>
-            {item.type === "user" && (
-              <UserMessage
-                text={item.text}
-                attachments={item.attachments}
-                timestamp={item.timestamp}
-                compact={compact}
-              />
+        <div className="relative flex min-h-full flex-col">
+          <div
+            ref={contentRef}
+            onClickCapture={unpin}
+            className="mx-auto flex w-full max-w-[768px] flex-col gap-6 px-4 pb-8"
+          >
+            {blocks.map((b, bi) =>
+              b.kind === "user" ? (
+                <UserMessage
+                  key={b.id}
+                  text={b.item.text}
+                  attachments={b.item.attachments}
+                  timestamp={b.item.timestamp}
+                />
+              ) : (
+                <AgentBlock key={b.id} run={b.run} defaultOpen={bi === blocks.length - 1}>
+                  {b.items.map(({ item, index }) => {
+                    if (item.type === "agent-text") return <Markdown key={item.id} text={item.text} />;
+                    if (item.type === "agent-question")
+                      return (
+                        <AgentQuestion
+                          key={item.id}
+                          text={item.text}
+                          options={item.options}
+                          answer={answerFor(chat, index, picked)}
+                          onAnswer={(opt) => {
+                            setPicked((p) => ({ ...p, [item.id]: opt }));
+                            onAnswer(opt);
+                          }}
+                        />
+                      );
+                    return (
+                      <VideoResult
+                        key={item.id}
+                        video={item.video}
+                        timestamp={item.timestamp}
+                        latest={item.id === latestVideoId}
+                        onOpen={onOpenVideo}
+                        notify={notify}
+                      />
+                    );
+                  })}
+                  {outOfCredits && bi === blocks.length - 1 && (
+                    <CreditsNotice credits={project.credits} onBuy={buyCredits} />
+                  )}
+                </AgentBlock>
+              ),
             )}
-            {item.type === "agent-run" && (
-              <AgentRun durationLabel={item.durationLabel} summary={item.summary} steps={item.steps} />
+            {outOfCredits && !lastAgentBlock && blocks.length > 0 && (
+              <CreditsNotice credits={project.credits} onBuy={buyCredits} />
             )}
-            {item.type === "agent-text" && <AgentText text={item.text} />}
-            {item.type === "agent-question" && (
-              <AgentQuestion
-                text={item.text}
-                options={item.options}
-                answer={answerFor(chat, i, picked)}
-                onAnswer={(opt) => {
-                  setPicked((p) => ({ ...p, [item.id]: opt }));
-                  onAnswer(opt);
-                }}
-              />
-            )}
-            {item.type === "video-result" && (
-              <VideoResult video={item.video} timestamp={item.timestamp} onOpen={onOpenVideo} />
-            )}
+            <div className="h-2" />
           </div>
-        ))}
         </div>
       </div>
 
-      <div className={clsx("shrink-0 pt-[7.2px]", pad)}>
-        <Composer onSend={onSend} />
-      </div>
-      <div className={clsx("shrink-0 pt-[9.6px]", pad)}>
-        <CreditsBar credits={project.credits} />
+      {toast && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-[161px] z-30 flex justify-center px-4">
+          <div
+            key={toast.key}
+            role="status"
+            className="max-w-full rounded-full border-[0.8px] border-[#ebebeb] bg-white px-3 py-1 text-[12px] font-[480] leading-5 text-[#3b3b3b] shadow-[0_4px_12px_rgba(0,0,0,0.15)]"
+          >
+            {toast.message}
+          </div>
+        </div>
+      )}
+
+      <div className="mx-auto flex w-full max-w-[780px] shrink-0 flex-col gap-2 px-4 pt-2">
+        <Composer onSend={onSend} notify={notify} />
+        <CreditsBar credits={project.credits} onBuy={buyCredits} />
       </div>
     </div>
   );
 }
 
-function AgentText({ text }: { text: string }) {
-  const paragraphs = text.split(/\n\s*\n/).filter((p) => p.trim());
+/** A director turn. The newest turn starts expanded, like the reference. */
+function AgentBlock({ run, defaultOpen, children }: { run?: RunItem; defaultOpen: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(defaultOpen);
+  const hasTools = Boolean(run && run.steps.length > 0);
+
   return (
-    <div className="flex flex-col gap-[12px] text-[14.8px] leading-[28px] text-[#212121]">
-      {paragraphs.map((p, i) => (
-        <p key={i} className="whitespace-pre-wrap break-words">
-          {p}
-        </p>
-      ))}
+    <div className="flex w-full flex-col items-stretch gap-4 self-start">
+      {run && <RunHeader durationLabel={run.durationLabel} open={open} onToggle={() => setOpen((v) => !v)} />}
+      {hasTools && <div aria-hidden className="h-0 w-full border-t-[0.8px] border-[#eff1f2]" />}
+      {run && hasTools && open && <ToolGroup summary={run.summary} steps={run.steps} />}
+      {children}
     </div>
   );
+}
+
+function useToast() {
+  const [toast, setToast] = useState<{ message: string; key: number } | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    [],
+  );
+
+  const notify = useCallback((message: string) => {
+    if (timer.current) clearTimeout(timer.current);
+    setToast({ message, key: Date.now() });
+    timer.current = setTimeout(() => setToast(null), 2600);
+  }, []);
+
+  return { toast, notify };
 }

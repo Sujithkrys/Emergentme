@@ -151,7 +151,7 @@ export const IDEAS: IdeaCard[] = [
   },
 ];
 
-export const MY_VIDEOS_COUNT = 3;
+export const MY_VIDEOS_COUNT = 8;
 
 // ---------- demo project ----------
 export const DEMO_PROJECT: Project = {

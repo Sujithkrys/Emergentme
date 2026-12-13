@@ -10,6 +10,8 @@ export interface CanvasNavCardProps {
   /** Section that is highlighted (the latest produced asset) */
   highlighted: CanvasSection;
   onOpen: (section: CanvasSection) => void;
+  /** Opens the project details dialog (optional) */
+  onInfo?: () => void;
 }
 
 const ROWS: { id: CanvasSection; label: string; Icon: React.ComponentType<{ className?: string; strokeWidth?: number }> }[] = [
@@ -19,46 +21,64 @@ const ROWS: { id: CanvasSection; label: string; Icon: React.ComponentType<{ clas
   { id: "video", label: "Video", Icon: VideoStackIcon },
 ];
 
-export default function CanvasNavCard({ title, highlighted, onOpen }: CanvasNavCardProps) {
+/** Floating "Video creation progress" card shown top-right while the canvas panel is hidden. */
+export default function CanvasNavCard({ title, highlighted, onOpen, onInfo }: CanvasNavCardProps) {
   return (
-    <div className="w-[198.4px] rounded-[14.4px] border border-[#ececee] bg-white shadow-[0_1.6px_8px_rgba(15,23,42,0.05),0_1px_1.6px_rgba(15,23,42,0.03)]">
-      <div className="flex h-[48px] items-center gap-2 border-b border-[#efeff1] pl-[16px] pr-[17.6px]">
-        <span className="min-w-0 flex-1 truncate text-[13.6px] text-[#5f6368]" title={title}>
-          {title}
-        </span>
-        <button
-          type="button"
-          aria-label="Project info"
-          title={title}
-          className="flex h-[19.2px] w-[19.2px] shrink-0 items-center justify-center rounded-full text-[#4b5058] transition hover:bg-black/5"
-        >
-          <Info className="h-[16px] w-[16px]" strokeWidth={1.7} />
-        </button>
+    <div
+      aria-label="Video creation progress"
+      className="relative flex w-[200px] flex-col overflow-clip rounded-[20px] border-[0.8px] border-[#ebebeb] bg-white"
+    >
+      <div className="flex w-full shrink-0 flex-col items-start border-b-[0.8px] border-[#ebebeb] px-[16px] py-[12px]">
+        <div className="flex w-full items-center justify-between gap-[8px]">
+          <p className="min-w-0 flex-1 truncate text-[14px] leading-[24px] font-[520] text-[#6f7173]" title={title}>
+            {title}
+          </p>
+          <button
+            type="button"
+            aria-label="Video details"
+            onClick={onInfo}
+            className="inline-flex h-[24px] w-[24px] shrink-0 items-center justify-center rounded-full text-[#6f7173] transition hover:bg-black/[0.06] active:scale-95"
+          >
+            <Info className="h-[20px] w-[20px]" strokeWidth={1.4} />
+          </button>
+        </div>
       </div>
 
-      <div className="flex flex-col px-[12px] pb-[20px] pt-[11.2px]">
+      <div className="flex flex-col gap-[8px] pb-[20px] pl-[12px] pt-[12px]">
         {ROWS.map(({ id, label, Icon }) => {
           const active = id === highlighted;
           return (
             <button
               key={id}
               type="button"
+              aria-label={`Open ${label} in canvas`}
               onClick={() => onOpen(id)}
               className={clsx(
-                "group flex items-center rounded-[9.6px] pl-[12.8px] pr-[9.6px] text-left transition-colors",
+                "group relative flex items-center justify-between text-left transition",
                 active
-                  ? "mt-[4px] h-[48px] bg-[#006be8] text-white shadow-[0_1px_1.6px_rgba(0,107,232,0.25)] hover:bg-[#005fd0]"
-                  : "h-[44px] text-[#1f2329] hover:bg-[#f4f5f7]",
+                  ? "mr-[12px] h-[48px] rounded-[12px] bg-[#006be8] pr-[4px] text-white shadow-[0_1px_2px_rgba(0,0,0,0.05)] hover:bg-[#0061d4]"
+                  : "h-[36px] pr-[16px] text-[#3b3b3b] hover:text-[#212121]",
               )}
             >
-              <Icon className="h-[21.6px] w-[21.6px] shrink-0" strokeWidth={active ? 1.8 : 1.6} />
-              <span className={clsx("ml-[12.8px] flex-1 text-[15.6px] leading-none", active ? "font-semibold" : "font-normal")}>
-                {label}
+              <span className="flex items-center">
+                <span className="flex h-[48px] w-[48px] items-center justify-center">
+                  <Icon className="h-[24px] w-[24px]" strokeWidth={1.5} />
+                </span>
+                <span
+                  className={clsx(
+                    "text-[16px] leading-[24px] tracking-[-0.16px]",
+                    active ? "font-[620]" : "font-[520]",
+                  )}
+                >
+                  {label}
+                </span>
               </span>
-              <ChevronRight
-                className={clsx("h-[12.8px] w-[12.8px] shrink-0 transition-transform group-hover:translate-x-0.5", active ? "text-white" : "text-[#30343a]")}
-                strokeWidth={2.2}
-              />
+              <span className="flex h-[16px] w-[16px] items-center justify-center">
+                <ChevronRight
+                  className="h-[16px] w-[16px] transition-transform group-hover:translate-x-[2px]"
+                  strokeWidth={1.6}
+                />
+              </span>
             </button>
           );
         })}

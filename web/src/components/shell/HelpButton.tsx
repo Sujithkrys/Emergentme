@@ -1,15 +1,25 @@
+"use client";
+
+import { toast } from "./toast";
+
 export default function HelpButton() {
   return (
-    <button
-      type="button"
-      aria-label="Help and support"
-      className="fixed bottom-6 right-6 z-50 flex h-[48px] w-[48px] items-center justify-center rounded-2xl bg-black text-white shadow-lg transition hover:scale-105"
-    >
-      <svg width="24" height="20.8" viewBox="0 0 30 26" fill="none" aria-hidden>
-        <rect x="1" y="1" width="28" height="22" rx="7" fill="white" />
-        <rect x="9" y="8" width="3" height="6" rx="1.5" fill="black" />
-        <rect x="18" y="8" width="3" height="6" rx="1.5" fill="black" />
-      </svg>
-    </button>
+    <div className="group pointer-events-none fixed bottom-5 right-5 z-[10002] h-12 w-12">
+      <button
+        type="button"
+        aria-label="Open support chat"
+        onClick={() => toast("Support chat isn't connected in this demo")}
+        className="pointer-events-auto absolute inset-0 flex select-none items-center justify-center rounded-full bg-black text-white shadow-[0_4px_14px_rgba(0,0,0,0.16)] transition-transform duration-200 hover:scale-[1.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 active:scale-95"
+      >
+        <svg width="24" height="21" viewBox="0 0 24 21" fill="none" aria-hidden>
+          <path
+            d="M6 0.5H18C21.04 0.5 23.5 2.96 23.5 6V20.5H6C2.96 20.5 0.5 18.04 0.5 15V6C0.5 2.96 2.96 0.5 6 0.5Z"
+            fill="white"
+          />
+          <rect x="7.6" y="7.2" width="2.2" height="5.2" rx="1.1" fill="black" />
+          <rect x="14.2" y="7.2" width="2.2" height="5.2" rx="1.1" fill="black" />
+        </svg>
+      </button>
+    </div>
   );
 }

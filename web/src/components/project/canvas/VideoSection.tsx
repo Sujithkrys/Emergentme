@@ -1,15 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import {
-  Check,
   ChevronDown,
+  Clock,
   Expand,
   Maximize2,
   Pause,
   Play,
-  ScanSearch,
+  RotateCcw,
+  RotateCw,
   ThumbsDown,
   ThumbsUp,
   Video,
@@ -17,9 +18,12 @@ import {
   VolumeX,
 } from "lucide-react";
 import MediaPlaceholder from "@/components/ui/MediaPlaceholder";
+import { BRAND } from "@/config/brand";
+import { GRADIENTS } from "@/lib/mock-data";
 import type { VideoVersion } from "@/lib/types";
-
-const RESOLUTIONS = ["720p", "1080p"];
+import { CoinIcon, PolishIcon } from "./icons";
+import { POLISH_TIP, PROMO_DURATION_MS, UPSCALE_OPTIONS } from "./data";
+import { FloatingTip, RAISED_BUTTON, useDismiss, useToast } from "./shared";
 
 function parseDuration(label: string): number {
   const [m, s] = label.split(":").map((n) => parseInt(n, 10) || 0);
@@ -31,58 +35,157 @@ function fmt(sec: number) {
   return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 }
 
-function ResolutionChip({ initial }: { initial: string }) {
-  const [open, setOpen] = useState(false);
-  const [value, setValue] = useState(initial);
-  const ref = useRef<HTMLDivElement>(null);
+/* ------------------------------------------------------------ quality menu */
 
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
-  }, [open]);
+function QualityMenu({ current }: { current: string }) {
+  const [open, setOpen] = useState(false);
+  const [selected, setSelected] = useState<string>("4k");
+  const ref = useRef<HTMLSpanElement>(null);
+  const notify = useToast();
+  const close = useCallback(() => setOpen(false), []);
+  useDismiss(open, ref, close);
+
+  const target = UPSCALE_OPTIONS.find((o) => o.id === selected);
+  const cost = target && "credits" in target ? target.credits : 0;
 
   return (
-    <div ref={ref} className="relative">
+    <span ref={ref} className="relative inline-block">
       <button
         type="button"
+        aria-label={`Video quality: ${current}`}
+        aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="flex h-[28.8px] items-center gap-[4.8px] rounded-[6.4px] border border-[#e3e4e7] bg-white pl-[8.8px] pr-[8px] text-[14.4px] font-medium text-[#1f2329] shadow-[0_1px_1.6px_rgba(15,23,42,0.06)] transition hover:bg-[#f7f8f9]"
+        className={clsx(
+          "inline-flex h-[28px] w-[102px] items-center justify-between gap-[4px] rounded-[8px] px-[10px] py-[2px] text-black/85 outline-none transition",
+          RAISED_BUTTON,
+          "focus-visible:ring-2 focus-visible:ring-[#006be8]/80",
+        )}
       >
-        <Expand className="h-[14.4px] w-[14.4px]" strokeWidth={2} />
-        {value}
-        <ChevronDown className={clsx("ml-[1.6px] h-[12.8px] w-[12.8px] transition-transform", open && "rotate-180")} strokeWidth={2} />
+        <span className="inline-flex min-w-0 items-center gap-[4px]">
+          <Expand className="h-[16px] w-[16px] shrink-0" strokeWidth={1.7} />
+          <span className="text-[14px] leading-[24px] font-[520]">{current}</span>
+        </span>
+        <ChevronDown className="h-[16px] w-[16px] shrink-0 text-[#6f7173]" strokeWidth={1.4} />
       </button>
+
       {open && (
-        <div className="absolute left-0 top-[33.6px] z-20 w-full min-w-[100.8px] rounded-[8px] border border-[#e8e9ec] bg-white p-[3.2px] shadow-[0_6.4px_19.2px_rgba(15,23,42,0.12)]">
-          {RESOLUTIONS.map((r) => (
-            <button
-              key={r}
-              type="button"
-              onClick={() => {
-                setValue(r);
-                setOpen(false);
-              }}
-              className="flex w-full items-center justify-between rounded-[5.6px] px-[8px] py-[5.6px] text-left text-[12px] text-[#1f2329] hover:bg-[#f3f4f6]"
-            >
-              {r}
-              {r === value && <Check className="h-[12px] w-[12px] text-accent" strokeWidth={2.4} />}
-            </button>
-          ))}
+        <div
+          role="dialog"
+          aria-label="Video quality"
+          className="absolute left-0 top-[36px] z-40 w-[288px] rounded-[12px] border-[0.8px] border-black/[0.03] bg-white p-[8px] shadow-[0_2px_2px_rgba(0,0,0,0.1),0_12px_32px_rgba(0,0,0,0.08)]"
+        >
+          <div className="flex flex-col gap-[2px]">
+            <div className="flex flex-col" role="radiogroup" aria-label="Video quality">
+              {UPSCALE_OPTIONS.map((o) => {
+                const isSel = o.id === selected;
+                return (
+                  <button
+                    key={o.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={isSel}
+                    onClick={() => setSelected(o.id)}
+                    className={clsx(
+                      "flex min-h-[56px] w-full items-center rounded-[8px] border-[0.8px] px-[12px] py-[8px] text-left transition-colors",
+                      isSel ? "border-black/[0.03] bg-black/[0.06]" : "border-transparent hover:bg-black/[0.03]",
+                    )}
+                  >
+                    <span className="mr-[8px] flex h-[16px] w-[16px] shrink-0 items-center justify-center">
+                      {isSel ? (
+                        <span className="flex h-[16px] w-[16px] items-center justify-center rounded-full bg-[#006be8]">
+                          <span className="h-[10px] w-[10px] rounded-full bg-white" />
+                        </span>
+                      ) : (
+                        <span className="h-[16px] w-[16px] rounded-full border-[0.8px] border-[#c7c7c7] bg-white" />
+                      )}
+                    </span>
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="flex items-center gap-[6px]">
+                        <span className="text-[14px] leading-[24px] font-semibold text-[#212121]">{o.label}</span>
+                        {"current" in o && (
+                          <span className="inline-flex items-center rounded-[4px] bg-black/[0.06] px-[6px] py-[2px] text-[12px] leading-[18px] font-medium text-[#212121]">
+                            Current
+                          </span>
+                        )}
+                      </span>
+                      <span className="truncate text-[12px] leading-[20px] font-[480] text-[#6f7173]">{o.description}</span>
+                    </span>
+                    {"credits" in o && (
+                      <span className="inline-flex shrink-0 items-center gap-[4px] text-[13px] leading-[24px] font-medium tracking-[-0.26px] text-[#6f7173] tabular-nums">
+                        <CoinIcon filled className="h-[12px] w-[12px]" />
+                        {o.credits}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="px-[8px] pb-[4px] pt-[8px]">
+              <button
+                type="button"
+                disabled={!cost}
+                onClick={() => {
+                  setOpen(false);
+                  notify(`Upscale to ${target?.label} needs ${cost} credits. Add credits to continue.`);
+                }}
+                className="inline-flex h-[32px] w-full items-center justify-center gap-[8px] rounded-[8px] bg-[#212121] px-[12px] py-[4px] text-[14px] leading-[24px] font-[520] text-[#ebebeb] transition hover:bg-[#2c2c2c] active:translate-y-px disabled:pointer-events-none disabled:opacity-50"
+              >
+                Upscale
+                {cost > 0 && (
+                  <span className="inline-flex items-center gap-[4px] tabular-nums">
+                    <CoinIcon filled sparkle="#212121" className="h-[12px] w-[12px]" />
+                    {cost}
+                  </span>
+                )}
+              </button>
+            </div>
+          </div>
         </div>
       )}
-    </div>
+    </span>
   );
 }
+
+function PolishButton() {
+  const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
+  const notify = useToast();
+  return (
+    <>
+      <button
+        type="button"
+        aria-label="Polish video"
+        onMouseEnter={(e) => setAnchor(e.currentTarget)}
+        onMouseLeave={() => setAnchor(null)}
+        onFocus={(e) => setAnchor(e.currentTarget)}
+        onBlur={() => setAnchor(null)}
+        onClick={() => notify("Polishing needs credits. Add credits to continue.")}
+        className={clsx("flex h-[28px] w-[28px] items-center justify-center rounded-[8px] text-[#212121] transition", RAISED_BUTTON)}
+      >
+        <PolishIcon className="h-[16px] w-[16px]" strokeWidth={1.7} />
+      </button>
+      <FloatingTip anchor={anchor} gap={7}>
+        <div className="rounded-[12px] bg-[#060606] px-[12px] py-[10px]">
+          <span className="flex w-[264px] flex-col gap-[2px] text-left">
+            <span className="text-[14px] leading-[16px] font-[520] text-white/95">{POLISH_TIP.title}</span>
+            <span className="text-[13px] leading-[18px] font-[480] text-white/95 opacity-70">{POLISH_TIP.body}</span>
+          </span>
+        </div>
+      </FloatingTip>
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------ player */
+
+const CHROME_BTN =
+  "grid h-[28px] w-[28px] place-items-center rounded-full text-white/95 transition hover:bg-white/15 active:scale-95";
 
 function Player({ video }: { video: VideoVersion }) {
   const duration = parseDuration(video.durationLabel);
   const [playing, setPlaying] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [muted, setMuted] = useState(false);
+  const frameRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!playing) return;
@@ -100,135 +203,309 @@ function Player({ video }: { video: VideoVersion }) {
   }, [playing, duration]);
 
   const started = playing || elapsed > 0;
+  const seek = (delta: number) => setElapsed((e) => Math.min(Math.max(0, e + delta), duration - 0.1));
 
   return (
-    <MediaPlaceholder
-      media={video.media}
-      labelSize="lg"
-      className="group h-[452px] w-[254.4px] shrink-0 cursor-pointer rounded-[16px] shadow-[0_1.6px_6.4px_rgba(15,23,42,0.08)]"
+    <div
+      ref={frameRef}
+      aria-label="Video player"
+      className="group/player relative h-[476px] w-[268px] shrink-0 overflow-hidden rounded-[16px] bg-[#060606]"
     >
+      <div className="absolute inset-0">
+        <MediaPlaceholder media={video.media} className="h-full w-full" />
+      </div>
+      {/* scrim */}
+      <div className="pointer-events-none absolute inset-0 bg-[rgba(6,6,6,0.1)] bg-[linear-gradient(rgba(6,6,6,0.35),transparent_22%,transparent_70%,rgba(6,6,6,0.55))]" />
+      {/* click target */}
       <button
         type="button"
         aria-label={playing ? "Pause video" : "Play video"}
         onClick={() => setPlaying((p) => !p)}
-        className="absolute inset-0 z-[1]"
+        className="absolute inset-0 cursor-pointer"
       />
-      <span
-        className={clsx(
-          "pointer-events-none absolute left-1/2 top-1/2 z-[2] flex h-[40px] w-[40px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-[1.6px] transition-opacity",
-          playing ? "opacity-0 group-hover:opacity-100" : "opacity-100",
-        )}
-      >
-        {playing ? (
-          <Pause className="h-[14.4px] w-[14.4px] fill-white" strokeWidth={0} />
-        ) : (
-          <Play className="ml-[1.6px] h-[14.4px] w-[14.4px] fill-white" strokeWidth={0} />
-        )}
-      </span>
-      <button
-        type="button"
-        aria-label={muted ? "Unmute" : "Mute"}
-        onClick={() => setMuted((m) => !m)}
-        className="absolute right-[14.4px] top-[15.2px] z-[2] flex h-[19.2px] w-[19.2px] items-center justify-center rounded text-white drop-shadow-[0_1px_1.6px_rgba(0,0,0,0.4)] hover:bg-white/15"
-      >
-        {muted ? <VolumeX className="h-[13.6px] w-[13.6px]" strokeWidth={2} /> : <Volume2 className="h-[13.6px] w-[13.6px]" strokeWidth={2} />}
-      </button>
-      <button
-        type="button"
-        aria-label="Full screen"
-        className="absolute bottom-[11.2px] right-[9.6px] z-[2] flex h-[19.2px] w-[19.2px] items-center justify-center rounded text-white drop-shadow-[0_1px_1.6px_rgba(0,0,0,0.4)] hover:bg-white/15"
-      >
-        <Maximize2 className="h-[14.4px] w-[14.4px]" strokeWidth={2} />
-      </button>
-      {started && (
-        <div className="pointer-events-none absolute inset-x-[12.8px] bottom-[36.8px] z-[2] text-white">
-          <div className="mb-[4.8px] flex justify-between text-[8.8px] font-medium tabular-nums drop-shadow-[0_1px_1.6px_rgba(0,0,0,0.45)]">
-            <span>{fmt(elapsed)}</span>
-            <span>{video.durationLabel}</span>
+
+      {/* top chrome */}
+      <div className="absolute left-[10px] right-[11px] top-[10px] flex justify-end">
+        <button type="button" aria-label={muted ? "Unmute" : "Mute"} onClick={() => setMuted((m) => !m)} className={CHROME_BTN}>
+          {muted ? <VolumeX className="h-[16px] w-[16px]" strokeWidth={1.6} /> : <Volume2 className="h-[16px] w-[16px]" strokeWidth={1.6} />}
+        </button>
+      </div>
+
+      {/* center chrome */}
+      <div className="pointer-events-none absolute inset-0 flex items-center justify-center gap-[20px]">
+        <button
+          type="button"
+          aria-label="Back 10 seconds"
+          onClick={() => seek(-10)}
+          className={clsx(CHROME_BTN, "pointer-events-auto relative opacity-0 group-hover/player:opacity-100", started && !playing && "opacity-100")}
+        >
+          <RotateCcw className="h-[18px] w-[18px]" strokeWidth={1.6} />
+          <span className="absolute text-[7px] font-semibold">10</span>
+        </button>
+        <button
+          type="button"
+          aria-label={playing ? "Pause" : "Play"}
+          onClick={() => setPlaying((p) => !p)}
+          className={clsx(
+            "pointer-events-auto grid h-[40px] w-[40px] place-items-center rounded-full bg-white/[0.17] text-white/95 shadow-[0_6px_24px_rgba(6,6,6,0.4)] backdrop-blur-[24px] backdrop-saturate-[1.6] transition active:scale-95",
+            playing && "opacity-0 group-hover/player:opacity-100",
+          )}
+        >
+          {playing ? (
+            <Pause className="h-[18px] w-[18px] fill-current" strokeWidth={1.6} />
+          ) : (
+            <Play className="ml-[2px] h-[18px] w-[18px] fill-current" strokeWidth={1.6} />
+          )}
+        </button>
+        <button
+          type="button"
+          aria-label="Forward 10 seconds"
+          onClick={() => seek(10)}
+          className={clsx(CHROME_BTN, "pointer-events-auto relative opacity-0 group-hover/player:opacity-100", started && !playing && "opacity-100")}
+        >
+          <RotateCw className="h-[18px] w-[18px]" strokeWidth={1.6} />
+          <span className="absolute text-[7px] font-semibold">10</span>
+        </button>
+      </div>
+
+      {/* bottom chrome */}
+      <div className="absolute bottom-[7px] left-[10px] right-[5px] flex h-[28px] items-center gap-[10px]">
+        <div
+          className={clsx(
+            "flex min-w-0 flex-1 items-center gap-[8px] text-[11px] font-medium text-white/95 tabular-nums transition-opacity",
+            started ? "opacity-100" : "opacity-0 group-hover/player:opacity-100",
+          )}
+        >
+          <span>{fmt(elapsed)}</span>
+          <div
+            role="slider"
+            aria-label="Seek"
+            aria-valuemin={0}
+            aria-valuemax={duration}
+            aria-valuenow={Math.round(elapsed)}
+            tabIndex={0}
+            onClick={(e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              setElapsed(Math.min(duration - 0.1, ((e.clientX - r.left) / r.width) * duration));
+            }}
+            className="relative h-[14px] flex-1 cursor-pointer"
+          >
+            <div className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-white/30">
+              <div className="h-full rounded-full bg-white" style={{ width: `${(elapsed / duration) * 100}%` }} />
+            </div>
           </div>
-          <div className="h-[2.4px] rounded-full bg-white/35">
-            <div className="h-full rounded-full bg-white" style={{ width: `${(elapsed / duration) * 100}%` }} />
+          <span className="text-white/70">{video.durationLabel}</span>
+        </div>
+        <button
+          type="button"
+          aria-label="Full view"
+          onClick={() => {
+            const el = frameRef.current;
+            if (!el) return;
+            if (document.fullscreenElement) void document.exitFullscreen();
+            else void el.requestFullscreen?.().catch(() => {});
+          }}
+          className={CHROME_BTN}
+        >
+          <Maximize2 className="h-[16px] w-[16px]" strokeWidth={1.6} />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------- promo card */
+
+function useCountdown(totalMs: number) {
+  const [end] = useState(() => Date.now() + totalMs);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+  const left = Math.max(0, end - now);
+  const d = Math.floor(left / 86400000);
+  const h = Math.floor((left % 86400000) / 3600000);
+  const m = Math.floor((left % 3600000) / 60000);
+  const s = Math.floor((left % 60000) / 1000);
+  return `${d}d ${h}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s`;
+}
+
+const GLASS_BTN =
+  "inline-flex h-[28px] w-[28px] items-center justify-center rounded-full bg-[rgba(26,26,26,0.32)] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1),0_1px_2px_rgba(6,6,6,0.05)] backdrop-blur-[16px] backdrop-saturate-[1.4] transition hover:bg-[rgba(26,26,26,0.45)] active:scale-95";
+
+function PromoCard() {
+  const countdown = useCountdown(PROMO_DURATION_MS);
+  const [muted, setMuted] = useState(true);
+  const [paused, setPaused] = useState(false);
+  const notify = useToast();
+
+  return (
+    <div className="mx-auto w-full max-w-[768px] pb-[16px] pt-[8px]">
+      <div
+        className="group/promo relative isolate flex h-[202px] justify-center overflow-hidden rounded-[16px] [clip-path:inset(0_round_16px)] bg-[#060606] px-[28px] pb-[54px] pt-[24px] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]"
+      >
+        <div
+          className={clsx("absolute inset-0 -z-[1] transition-transform duration-[8000ms] ease-linear", !paused && "group-hover/promo:scale-110")}
+          style={{ background: GRADIENTS.dusk }}
+        />
+        <span className="absolute inset-0 -z-[1] bg-[rgba(6,6,6,0.18)] bg-[radial-gradient(62%_110%,rgba(6,6,6,0.8)_0%,rgba(6,6,6,0.45)_55%,transparent_100%)]" />
+
+        <span className="flex min-w-0 max-w-full flex-col items-center gap-[16px] text-center">
+          <span className="flex min-w-0 max-w-full flex-col items-center gap-[8px]">
+            <span className="flex h-[40px] items-center text-[24px] leading-[28px] font-semibold tracking-[-0.4px] text-white">
+              {BRAND.promo.title}
+            </span>
+            <span className="text-[16px] leading-[20px] font-medium tracking-[-0.16px] text-balance text-white/95">
+              {BRAND.promo.body}
+            </span>
+          </span>
+          <button
+            type="button"
+            onClick={() => notify(`${BRAND.promo.title} Offer details are coming soon.`)}
+            className="inline-flex h-[40px] items-center justify-center rounded-[12px] bg-[linear-gradient(#f9f9f9,#d9d9d9)] px-[18px] text-[16px] leading-[20px] font-[520] tracking-[-0.16px] text-[#1c1c1c] shadow-[inset_0_1px_0_#fff,inset_0_-1px_0_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.6),0_2px_6px_rgba(6,6,6,0.3)] transition hover:brightness-105 active:translate-y-px"
+          >
+            {BRAND.promo.cta}
+          </button>
+        </span>
+
+        <div className="absolute inset-x-0 bottom-0">
+          <div className="flex h-[30px] items-center justify-center gap-[6px] border-t-[0.8px] border-white/[0.14] bg-[rgba(6,6,6,0.8)] px-[20px] text-[12px] leading-[20px] font-[480] backdrop-blur-[16px]">
+            <Clock className="h-[12px] w-[12px] text-[#dedede]" strokeWidth={2} />
+            <span className="text-[#dedede]">Ends in</span>
+            <span className="text-white/95 tabular-nums">{countdown}</span>
           </div>
         </div>
+
+        <span className="absolute right-[10px] top-[10px] flex gap-[6px] opacity-0 transition-opacity group-hover/promo:opacity-100">
+          <button type="button" aria-label={muted ? "Turn sound on" : "Turn sound off"} onClick={() => setMuted((m) => !m)} className={GLASS_BTN}>
+            {muted ? <VolumeX className="h-[16px] w-[16px]" strokeWidth={2} /> : <Volume2 className="h-[16px] w-[16px]" strokeWidth={2} />}
+          </button>
+          <button type="button" aria-label={paused ? "Play" : "Pause"} onClick={() => setPaused((p) => !p)} className={GLASS_BTN}>
+            {paused ? <Play className="h-[16px] w-[16px]" strokeWidth={2} /> : <Pause className="h-[16px] w-[16px]" strokeWidth={2} />}
+          </button>
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/* ----------------------------------------------------------------- section */
+
+function FeedbackButton({
+  label,
+  pressed,
+  onClick,
+  flip,
+}: {
+  label: string;
+  pressed: boolean;
+  onClick: () => void;
+  flip?: boolean;
+}) {
+  const Icon = flip ? ThumbsDown : ThumbsUp;
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      aria-pressed={pressed}
+      onClick={onClick}
+      className={clsx(
+        "group inline-flex h-[28px] items-center justify-center rounded-[8px] transition hover:bg-black/[0.06] active:scale-95",
+        pressed && "bg-[rgba(26,141,255,0.09)] hover:bg-[rgba(26,141,255,0.14)]",
       )}
-    </MediaPlaceholder>
+    >
+      <span className="flex items-center gap-[4px] px-[4px]">
+        <span className="flex rounded-[4px] p-[2px]">
+          <Icon className={clsx("h-[16px] w-[16px]", pressed ? "text-[#006be8]" : "text-[#212121]")} strokeWidth={1.3} />
+        </span>
+        <span className={clsx("text-[12px] leading-[20px] font-[480]", pressed ? "text-[#006be8]" : "text-[#212121]")}>{label}</span>
+      </span>
+    </button>
   );
 }
 
 export default function VideoSection({ videos }: { videos: VideoVersion[] }) {
   const video = videos[videos.length - 1];
   const [feedback, setFeedback] = useState<"good" | "bad" | null>(null);
+  const notify = useToast();
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="relative flex h-[56px] shrink-0 items-center justify-between border-b border-[#ededf0] pl-[16.8px] pr-[15.2px]">
-        <div className="flex items-center gap-[6.4px] text-[#3b3b3b]">
-          <Video className="h-[18.4px] w-[18.4px]" strokeWidth={1.7} />
-          <span className="text-[16px] font-semibold">Video</span>
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="grid h-[56px] shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-[8px] border-b-[0.8px] border-[#ebebeb] bg-white px-[16px]">
+        <h2 className="flex min-w-0 items-center gap-[4px] text-[16px] leading-[24px] font-[620] tracking-[-0.16px] text-[#3b3b3b]">
+          <span className="flex h-[20px] w-[20px] shrink-0 items-center justify-center text-[#212121]">
+            <Video className="h-[20px] w-[20px]" strokeWidth={1.4} />
+          </span>
+          <span className="truncate">Video</span>
+        </h2>
+        <div className="flex shrink-0 items-center gap-[8px]">
+          {video && (
+            <>
+              <QualityMenu current={video.resolution} />
+              <PolishButton />
+            </>
+          )}
         </div>
-        {video && (
-          <div className="absolute left-1/2 top-1/2 z-10 flex -translate-x-1/2 -translate-y-1/2 items-center gap-[8px]">
-            <ResolutionChip initial={video.resolution} />
+        <div className="justify-self-end">
+          <div className="flex shrink-0 items-center gap-[8px]">
             <button
               type="button"
-              aria-label="Inspect frame"
-              className="flex h-[28.8px] w-[28.8px] items-center justify-center rounded-[6.4px] border border-[#e3e4e7] bg-white text-[#1f2329] shadow-[0_1px_1.6px_rgba(15,23,42,0.06)] transition hover:bg-[#f7f8f9]"
+              disabled={!video}
+              onClick={() => notify(`Downloading ${video?.title ?? "video"} (${video?.resolution ?? ""})…`)}
+              className="inline-flex h-[32px] items-center rounded-[8px] bg-black/[0.06] px-[16px] py-[2px] text-[14px] leading-[24px] font-semibold text-black/85 transition hover:brightness-110 active:translate-y-px disabled:opacity-50"
             >
-              <ScanSearch className="h-[15.2px] w-[15.2px]" strokeWidth={1.9} />
+              Download
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                void navigator.clipboard?.writeText(`${window.location.origin}/share/${video?.id ?? "video"}`).catch(() => {});
+                notify("Share link copied to clipboard");
+              }}
+              className="inline-flex h-[32px] items-center rounded-[8px] bg-[#006be8] px-[16px] py-[2px] text-[14px] leading-[24px] font-semibold text-white transition hover:bg-[#005fd0] active:translate-y-px"
+            >
+              Share
             </button>
           </div>
-        )}
-        <div className="flex items-center gap-[9.6px]">
-          <button
-            type="button"
-            className="flex h-[32px] items-center rounded-[6.4px] bg-[#f1f2f4] px-[15.2px] text-[14.4px] font-semibold text-[#1f2329] transition hover:bg-[#e7e8eb]"
-          >
-            Download
-          </button>
-          <button
-            type="button"
-            className="flex h-[32px] items-center rounded-[6.4px] bg-[#006be8] px-[14.4px] text-[14.4px] font-semibold text-white transition hover:bg-[#005fd0]"
-          >
-            Share
-          </button>
         </div>
       </div>
 
-      <div className="thin-scroll min-h-0 flex-1 overflow-y-auto pr-[8px]">
-        {video ? (
-          <div className="flex flex-col items-center pb-[19.2px] pt-[16px]">
-            <Player key={video.id} video={video} />
-            <div className="mt-[27.2px] flex items-center gap-[17.6px] text-[12.8px]">
-              <span className="text-[14.4px] text-[#6b7079]">How did you find this video?</span>
-              <button
-                type="button"
-                onClick={() => setFeedback((f) => (f === "good" ? null : "good"))}
-                className={clsx(
-                  "flex items-center gap-[6.4px] rounded-[4.8px] px-[1.6px] transition",
-                  feedback === "good" ? "text-accent" : "text-[#30343a] hover:text-black",
-                )}
-              >
-                <ThumbsUp className={clsx("h-[14.4px] w-[14.4px]", feedback === "good" && "fill-accent/15")} strokeWidth={1.8} />
-                Good
-              </button>
-              <button
-                type="button"
-                onClick={() => setFeedback((f) => (f === "bad" ? null : "bad"))}
-                className={clsx(
-                  "flex items-center gap-[6.4px] rounded-[4.8px] px-[1.6px] transition",
-                  feedback === "bad" ? "text-[#d4380d]" : "text-[#30343a] hover:text-black",
-                )}
-              >
-                <ThumbsDown className={clsx("h-[14.4px] w-[14.4px]", feedback === "bad" && "fill-[#d4380d]/15")} strokeWidth={1.8} />
-                Bad
-              </button>
-            </div>
+      <div className="relative min-h-0 flex-1 overflow-hidden">
+        <div className="h-full p-[16px]">
+          <div className="thin-scroll h-full w-full overflow-y-auto">
+            {video ? (
+              <div className="flex min-h-full flex-col justify-center gap-[16px]">
+                <div className="flex flex-none flex-col">
+                  <div className="flex justify-center">
+                    <Player key={video.id} video={video} />
+                  </div>
+                  <div className="mt-[16px] flex w-full items-center justify-center gap-[12px] px-[16px] py-[8px]">
+                    <p className="text-[15px] leading-[24px] font-[480] text-[#6f7173]">How did you find this video?</p>
+                    <div className="flex shrink-0 items-start gap-[12px]">
+                      <FeedbackButton
+                        label="Good"
+                        pressed={feedback === "good"}
+                        onClick={() => setFeedback((f) => (f === "good" ? null : "good"))}
+                      />
+                      <FeedbackButton
+                        label="Bad"
+                        flip
+                        pressed={feedback === "bad"}
+                        onClick={() => setFeedback((f) => (f === "bad" ? null : "bad"))}
+                      />
+                    </div>
+                  </div>
+                  <PromoCard />
+                </div>
+              </div>
+            ) : (
+              <div className="flex h-full items-center justify-center text-[14px] text-[#6f7173]">
+                No video yet. Your director will render one after the scenes are approved.
+              </div>
+            )}
           </div>
-        ) : (
-          <div className="flex h-full items-center justify-center text-[12.8px] text-[#8b9099]">
-            No video yet. Your director will render one after the scenes are approved.
-          </div>
-        )}
+        </div>
       </div>
     </div>
   );
