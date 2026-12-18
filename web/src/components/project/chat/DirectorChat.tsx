@@ -143,7 +143,7 @@ export default function DirectorChat({ project, compact, onSend, onAnswer, onOpe
         ref={scrollRef}
         onScroll={handleScroll}
         data-chat-scroll
-        className="thin-scroll min-h-0 flex-1 overflow-y-auto pt-[52px]"
+        className="thin-scroll min-h-0 flex-1 overflow-y-auto pt-4 md:pt-[52px]"
       >
         <div className="relative flex min-h-full flex-col">
           <div

@@ -32,7 +32,7 @@ export default function FloatingPromptBar({ visible, onSubmit }: FloatingPromptB
       aria-hidden={!visible}
       inert={!visible}
       className={clsx(
-        "fixed bottom-[28px] left-1/2 z-40 w-[608px] max-w-[calc(100vw-32px)] -translate-x-1/2 transition-[opacity,translate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+        "fixed bottom-4 left-1/2 z-40 w-[608px] max-w-[calc(100vw-24px)] sm:bottom-[28px] sm:max-w-[calc(100vw-32px)] -translate-x-1/2 transition-[opacity,translate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
         visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-[24px] opacity-0",
       )}
     >

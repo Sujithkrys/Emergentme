@@ -118,7 +118,7 @@ export default function VersionsRail({ versions, selected, onSelect, saved, onTo
   return (
     <nav
       aria-label="Versions"
-      className="flex h-full w-[196px] shrink-0 flex-col gap-[12px] rounded-[16px] bg-white p-[16px] shadow-[inset_0_0_0_1px_#ebebeb,0_4px_2px_rgba(0,0,0,0.05)]"
+      className="flex h-full w-full shrink-0 flex-col md:w-[196px] gap-[12px] rounded-[16px] bg-white p-[16px] shadow-[inset_0_0_0_1px_#ebebeb,0_4px_2px_rgba(0,0,0,0.05)]"
     >
       <div className="flex flex-col gap-[12px]">
         <div className="flex gap-[8px] rounded-[8px] bg-white p-[4px] shadow-[inset_0_0_0_1px_#ebebeb]">

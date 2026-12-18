@@ -38,39 +38,39 @@ export default function BuyCreditsModal({ open, onClose }: Props) {
   };
 
   return (
-    <div className="fixed inset-0 z-[10001] flex items-center justify-center" role="dialog" aria-modal="true" aria-label="Purchase Credits">
+    <div className="fixed inset-0 z-[10001] flex items-center justify-center p-3 sm:p-0" role="dialog" aria-modal="true" aria-label="Purchase Credits">
       <div className="shell-fade-in absolute inset-0 backdrop-blur-[4px]" onClick={onClose}>
         <div className="absolute inset-0 bg-black/45" />
       </div>
 
-      <div className="shell-modal-in relative flex max-h-[90dvh] w-auto flex-col overflow-y-auto rounded-2xl border-[0.8px] border-[#e6e9eb] bg-[#fafbfc] shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25)]">
+      <div className="shell-modal-in relative flex max-h-[90dvh] w-full flex-col sm:w-auto overflow-y-auto rounded-2xl border-[0.8px] border-[#e6e9eb] bg-[#fafbfc] shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25)]">
         <div className="mx-auto w-full max-w-[960px]">
           <button
             type="button"
             aria-label="Close modal"
             onClick={onClose}
-            className="absolute right-6 top-6 z-20 rounded-full bg-[#fafbfc] p-2 text-[#5c6166] backdrop-blur-lg transition-colors hover:bg-[#edeff2]"
+            className="absolute right-3 top-3 z-20 sm:right-6 sm:top-6 rounded-full bg-[#fafbfc] p-2 text-[#5c6166] backdrop-blur-lg transition-colors hover:bg-[#edeff2]"
           >
             <X className="h-5 w-5" strokeWidth={2} />
           </button>
 
-          <div className="flex flex-col gap-5 p-6 pb-5">
+          <div className="flex flex-col gap-5 p-4 pb-4 pr-14 sm:p-6 sm:pb-5">
             <div className="flex items-center gap-2">
               <PurchaseCreditsGlyph />
-              <h2 className="text-[22px] font-semibold leading-[30px] tracking-[-0.44px] text-[#2e3133]">Purchase Credits</h2>
+              <h2 className="text-[19px] font-semibold sm:text-[22px] leading-[30px] tracking-[-0.44px] text-[#2e3133]">Purchase Credits</h2>
             </div>
           </div>
 
-          <div className="px-6 pb-6 pt-0">
-            <div className="grid w-[692px] grid-cols-3 gap-x-5 gap-y-6">
+          <div className="px-4 pb-4 pt-0 sm:px-6 sm:pb-6">
+            <div className="grid w-full grid-cols-2 gap-3 sm:w-[692px] sm:grid-cols-3 sm:gap-x-5 sm:gap-y-6">
               {CREDIT_PACKS.map((pack) => (
                 <div
                   key={pack.credits}
                   className="relative flex h-full flex-col rounded-[16px] border-[0.8px] border-[#d7dbe0] p-1 transition-colors hover:border-[#b9bfc7]"
                 >
-                  <div className="relative flex min-h-[200px] flex-1 flex-col items-center justify-between overflow-hidden rounded-[12px] border-[0.8px] border-[#e6e9eb] bg-[#f3f4f5] px-5 pb-5 pt-8">
+                  <div className="relative flex min-h-[132px] flex-1 flex-col items-center justify-between gap-4 overflow-hidden rounded-[12px] border-[0.8px] border-[#e6e9eb] bg-[#f3f4f5] px-3 pb-3 pt-5 sm:min-h-[200px] sm:px-5 sm:pb-5 sm:pt-8">
                     <div className="flex flex-col items-center">
-                      <span className="inline-flex items-center justify-center gap-1 text-[20px] font-semibold leading-7 tracking-[-0.45px] text-[#2e3133]">
+                      <span className="inline-flex items-center justify-center gap-1 text-center text-[16px] font-semibold sm:text-[20px] leading-7 tracking-[-0.45px] text-[#2e3133]">
                         {pack.credits.toLocaleString("en-US")} credits
                       </span>
                       <div className="flex items-center gap-2 text-[16px] font-medium leading-6">
@@ -81,7 +81,7 @@ export default function BuyCreditsModal({ open, onClose }: Props) {
                       type="button"
                       onClick={() => buy(pack.credits)}
                       className={clsx(
-                        "h-[40px] w-full min-w-[166px] rounded-[10px] bg-[#2e3133] px-3 py-2 text-[16px] font-semibold leading-6 tracking-[-0.2px] text-[#fafbfc] transition-[color,background-color,opacity] duration-200 hover:bg-[#3e4245]",
+                        "h-[40px] w-full rounded-[10px] sm:min-w-[166px] bg-[#2e3133] px-3 py-2 text-[16px] font-semibold leading-6 tracking-[-0.2px] text-[#fafbfc] transition-[color,background-color,opacity] duration-200 hover:bg-[#3e4245]",
                         DARK_BTN_SHADOW,
                       )}
                     >
@@ -92,9 +92,9 @@ export default function BuyCreditsModal({ open, onClose }: Props) {
               ))}
             </div>
 
-            <div className="mt-6 space-y-2">
+            <div className="mt-5 space-y-2 sm:mt-6">
               <p className="text-[14px] font-medium leading-5 text-[#737980]">Custom amount</p>
-              <div className="flex flex-row items-start gap-2">
+              <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-start">
                 <div
                   onClick={() => inputRef.current?.focus()}
                   className="h-[44px] flex-1 cursor-text rounded-[8px] border-[0.8px] border-[#e6e9eb] bg-[#f3f4f5] py-2 pl-3 pr-2 transition-colors focus-within:border-[#c9ced4]"

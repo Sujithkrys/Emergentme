@@ -3,10 +3,11 @@
 import { useState } from "react";
 import DirectorChat from "./chat/DirectorChat";
 import CanvasPanel from "./canvas/CanvasPanel";
-import CanvasNavCard from "./canvas/CanvasNavCard";
+import CanvasNavCard, { CanvasNavStrip } from "./canvas/CanvasNavCard";
 import DetailsModal from "./canvas/DetailsModal";
 import { toast } from "@/components/shell/toast";
 import { sendMessage } from "@/lib/api";
+import { SINGLE_PANE_QUERY, useMediaQuery } from "@/lib/use-media";
 import type { CanvasSection, ChatItem, Project } from "@/lib/types";
 
 interface Props {
@@ -43,6 +44,7 @@ export default function ProjectView({ project, live = false, onChange }: Props) 
   const [canvasOpen, setCanvasOpen] = useState(false);
   const [section, setSection] = useState<CanvasSection>("script");
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const singlePane = useMediaQuery(SINGLE_PANE_QUERY);
 
   const openCanvas = (s: CanvasSection) => {
     setSection(s);
@@ -81,6 +83,48 @@ export default function ProjectView({ project, live = false, onChange }: Props) 
     });
   };
 
+  const highlighted = project.videos.length ? "video" : "script";
+
+  // Phones and tablets show one pane at a time: the chat with a row of steps above it, or the
+  // canvas full width.
+  if (singlePane) {
+    if (canvasOpen) {
+      return (
+        <div className="h-full min-h-0 bg-[#fafafa]">
+          <CanvasPanel
+            project={project}
+            section={section}
+            onSectionChange={setSection}
+            onClose={() => setCanvasOpen(false)}
+          />
+        </div>
+      );
+    }
+    return (
+      <div className="relative flex h-full min-h-0 flex-col bg-[#fafafa]">
+        <div className="shrink-0 px-3 pt-2">
+          <CanvasNavStrip
+            title={project.title}
+            highlighted={highlighted}
+            onOpen={openCanvas}
+            onInfo={() => setDetailsOpen(true)}
+          />
+        </div>
+        <div className="min-h-0 flex-1">
+          <DirectorChat
+            key="wide"
+            project={project}
+            compact={false}
+            onSend={send}
+            onAnswer={send}
+            onOpenVideo={() => openCanvas("video")}
+          />
+        </div>
+        {detailsOpen && <DetailsModal project={project} onClose={() => setDetailsOpen(false)} />}
+      </div>
+    );
+  }
+
   if (!canvasOpen) {
     return (
       <div className="relative h-full min-h-0 bg-[#fafafa]">
@@ -97,7 +141,7 @@ export default function ProjectView({ project, live = false, onChange }: Props) 
         <div className="absolute right-[16px] top-[24px] z-20">
           <CanvasNavCard
             title={project.title}
-            highlighted={project.videos.length ? "video" : "script"}
+            highlighted={highlighted}
             onOpen={openCanvas}
             onInfo={() => setDetailsOpen(true)}
           />

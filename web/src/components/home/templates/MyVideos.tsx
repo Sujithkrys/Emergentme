@@ -33,7 +33,7 @@ export default function MyVideos({ videos, onRename, onDelete, onOpen }: Props) 
   }
 
   return (
-    <div className="px-[24px] pb-[143px] pt-[24px]">
+    <div className="px-3 pb-[143px] pt-[24px] sm:px-[24px]">
       <div className="mx-auto flex w-full max-w-[768px] flex-col gap-[8px]">
         {videos.map((v) => (
           <VideoRow
@@ -112,16 +112,16 @@ function VideoRow({
   return (
     <article
       className={clsx(
-        "group relative flex items-center gap-[16px] rounded-[20px] p-[8px] transition-[background-color,box-shadow] duration-200 hover:bg-white hover:shadow-[0_1px_2px_rgba(0,0,0,0.03)]",
+        "group relative flex items-center gap-2 rounded-[20px] p-[8px] transition sm:gap-[16px]-[background-color,box-shadow] duration-200 hover:bg-white hover:shadow-[0_1px_2px_rgba(0,0,0,0.03)]",
         menuOpen && "bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)]",
       )}
     >
-      <div className="flex min-w-0 flex-1 items-center gap-[16px]">
+      <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-[16px]">
         <button
           type="button"
           aria-label={`Play ${video.title}`}
           onClick={onOpen}
-          className="relative h-[112px] w-[180px] shrink-0 overflow-hidden rounded-[16px] bg-black"
+          className="relative h-[72px] w-[116px] shrink-0 overflow-hidden rounded-[12px] bg-black sm:h-[112px] sm:w-[180px] sm:rounded-[16px]"
         >
           <span className="absolute inset-0 transition-transform duration-300 ease-out group-hover:scale-[1.03]">
             <MediaPlaceholder media={video.media} className="h-full w-full" />

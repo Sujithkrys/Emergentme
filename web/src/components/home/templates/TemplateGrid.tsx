@@ -1,6 +1,8 @@
 "use client";
 
+import { useMemo } from "react";
 import TemplateTile from "./TemplateTile";
+import { useIsMobile } from "@/lib/use-media";
 import type { GalleryTile } from "./data";
 import type { Template } from "@/lib/types";
 
@@ -42,14 +44,26 @@ export function TemplateWrap({
   );
 }
 
+/** Cards per row on phones, where four in a row are too small to read. */
+const MOBILE_ROW = 2;
+
 /**
- * Justified rows of four cards: each card's flex-grow equals its aspect ratio,
+ * Justified rows of four cards (two on phones): each card's flex-grow equals its aspect ratio,
  * so the row fills the width exactly and all cards share one height.
  */
 export default function TemplateGrid({ rows, savedIds, onToggleSave, onUse }: Props) {
+  const mobile = useIsMobile();
+  const shown = useMemo(() => {
+    if (!mobile) return rows;
+    const tiles = rows.flat();
+    return Array.from({ length: Math.ceil(tiles.length / MOBILE_ROW) }, (_, i) =>
+      tiles.slice(i * MOBILE_ROW, (i + 1) * MOBILE_ROW),
+    );
+  }, [rows, mobile]);
+
   return (
     <div className="flex flex-col gap-[8px] px-[8px]">
-      {rows.map((row, r) => (
+      {shown.map((row, r) => (
         <div key={r} className="flex gap-[8px]">
           {row.map(({ template, shape }) => (
             <TemplateTile

@@ -45,12 +45,13 @@ function RailPreview() {
 }
 
 /** First-visit popover under the Version button: "Find all versions..." with a dismiss X. */
+/** First-visit tip pointing at the versions button. Desktop only: on phones it would cover the step tabs. */
 export default function VersionHint({ onDismiss }: { onDismiss: () => void }) {
   return (
     <div
       role="dialog"
       aria-label="Find all versions of your script, frames and videos here"
-      className="absolute left-0 top-[57px] z-30 flex w-[246px] flex-col gap-[8px] rounded-[16px] bg-white px-[8px] pb-[12px] pt-[7px] shadow-[inset_0_0_0_1px_#ebebeb,0_4px_16px_rgba(0,0,0,0.04),0_1px_100px_rgba(0,0,0,0.1)]"
+      className="absolute left-0 top-[57px] z-30 hidden w-[246px] md:flex flex-col gap-[8px] rounded-[16px] bg-white px-[8px] pb-[12px] pt-[7px] shadow-[inset_0_0_0_1px_#ebebeb,0_4px_16px_rgba(0,0,0,0.04),0_1px_100px_rgba(0,0,0,0.1)]"
     >
       <svg viewBox="0 0 16 12" aria-hidden className="absolute left-[49px] top-[-11px] h-[12px] w-[16px]">
         <path d="M0 12 6.5 1.5C7.2.4 8.8.4 9.5 1.5L16 12" fill="#fff" stroke="#ebebeb" strokeWidth="1" />

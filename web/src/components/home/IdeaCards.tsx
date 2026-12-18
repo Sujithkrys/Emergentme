@@ -27,9 +27,9 @@ function TryArrow() {
 
 export default function IdeaCards({ onTry, onOpenSource }: IdeaCardsProps) {
   return (
-    <div className="flex w-full justify-center px-6 pt-[63.5px]">
+    <div className="flex w-full justify-center px-4 pt-10 sm:px-6 sm:pt-[63.5px]">
       <section className="flex w-full max-w-[740px] flex-col items-center gap-6">
-        <h2 className="flex items-center gap-1 text-[16px] font-medium leading-6 text-[#212121]">
+        <h2 className="flex flex-wrap items-center justify-center gap-x-1 text-center text-[16px] font-medium leading-6 text-[#212121]">
           Ideas inspired by
           <button
             type="button"
@@ -44,13 +44,13 @@ export default function IdeaCards({ onTry, onOpenSource }: IdeaCardsProps) {
           </button>
         </h2>
 
-        <ul className="flex w-full gap-4">
+        <ul className="flex w-full flex-col gap-3 sm:flex-row sm:gap-4">
           {IDEAS.map((idea) => (
             <li
               key={idea.id}
-              className="flex min-w-0 flex-1 basis-0 gap-3 rounded-[12px] border border-[#ebebeb] bg-white p-[15px] shadow-[0_12px_20px_rgba(0,0,0,0.03)]"
+              className="flex min-w-0 gap-3 rounded-[12px] sm:flex-1 sm:basis-0 border border-[#ebebeb] bg-white p-[15px] shadow-[0_12px_20px_rgba(0,0,0,0.03)]"
             >
-              <span className="block h-[104px] w-[104px] shrink-0 overflow-hidden rounded-[8px] bg-[#dedede]">
+              <span className="block h-[88px] w-[88px] shrink-0 sm:h-[104px] sm:w-[104px] overflow-hidden rounded-[8px] bg-[#dedede]">
                 <MediaPlaceholder media={idea.media} className="h-full w-full" />
               </span>
               <div className="flex min-w-0 flex-1 flex-col gap-3">

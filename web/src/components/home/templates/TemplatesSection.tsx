@@ -8,6 +8,7 @@ import MyVideos from "./MyVideos";
 import SavedEmpty from "./SavedEmpty";
 import { ALL_TILES, GALLERY, MY_VIDEO_ITEMS, myVideoFromSummary, type GalleryTile, type MyVideoItem } from "./data";
 import { listProjects } from "@/lib/api";
+import { useIsMobile } from "@/lib/use-media";
 import type { Template, TemplateCategory } from "@/lib/types";
 
 export interface TemplatesSectionProps {
@@ -31,6 +32,8 @@ const TABS_TARGET = 18;
 
 /** Card height in the saved view (same as a P-L-L-P gallery row). */
 const SAVED_TILE_HEIGHT = 313;
+/** The same on phones, where a landscape card must still fit the screen width. */
+const SAVED_TILE_HEIGHT_MOBILE = 180;
 
 const CATEGORY_PILLS = GALLERY.map(({ id, label }) => ({ id, label }));
 
@@ -40,6 +43,7 @@ export default function TemplatesSection({ onUseTemplate, scrollRoot, onOpenProj
   const [savedOnly, setSavedOnly] = useState(false);
   const [savedIds, setSavedIds] = useState<Set<string>>(() => new Set());
   const [videos, setVideos] = useState<MyVideoItem[]>(MY_VIDEO_ITEMS);
+  const mobile = useIsMobile();
 
   // "My videos" lists the backend's projects when it is up; otherwise the demo list stays.
   useEffect(() => {
@@ -219,7 +223,7 @@ export default function TemplatesSection({ onUseTemplate, scrollRoot, onOpenProj
                 />
                 <TemplateWrap
                   tiles={savedTiles}
-                  height={SAVED_TILE_HEIGHT}
+                  height={mobile ? SAVED_TILE_HEIGHT_MOBILE : SAVED_TILE_HEIGHT}
                   savedIds={savedIds}
                   onToggleSave={toggleSave}
                   onUse={onUseTemplate}

@@ -159,9 +159,9 @@ export default function ScenesSection({ scenes, approved }: { scenes: Scene[]; a
       />
 
       <div className="relative min-h-0 flex-1 overflow-hidden">
-        <div className="h-full p-[16px]">
+        <div className="h-full p-3 md:p-[16px]">
           <div className="thin-scroll h-full w-full overflow-y-auto">
-            <div className="grid grid-cols-4 content-start gap-[16px] pr-[4px]">
+            <div className="grid grid-cols-2 content-start gap-3 pr-[4px] md:grid-cols-4 md:gap-[16px]">
               {scenes.map((s) => (
                 <SceneTile key={s.id} scene={s} />
               ))}

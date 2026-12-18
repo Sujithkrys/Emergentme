@@ -242,7 +242,7 @@ function Player({ video }: { video: VideoVersion }) {
       className={clsx(
         "group/player relative shrink-0 overflow-hidden rounded-[16px] bg-[#060606]",
         // Portrait box by default (mock + 9:16); a rendered landscape or square film gets a box of its own shape.
-        frameAspect > 1.01 ? "w-full max-w-[720px]" : frameAspect > 0.99 ? "h-[476px] w-[476px] max-w-full" : "h-[476px] w-[268px]",
+        frameAspect > 1.01 ? "w-full max-w-[720px]" : frameAspect > 0.99 ? "aspect-square w-[476px] max-w-full" : "aspect-[9/16] w-[268px] max-w-full",
       )}
       style={frameAspect > 1.01 ? { aspectRatio: String(frameAspect) } : undefined}
     >
@@ -498,8 +498,9 @@ export default function VideoSection({ videos }: { videos: VideoVersion[] }) {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="grid h-[56px] shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-[8px] border-b-[0.8px] border-[#ebebeb] bg-white px-[16px]">
-        <h2 className="flex min-w-0 items-center gap-[4px] text-[16px] leading-[24px] font-[620] tracking-[-0.16px] text-[#3b3b3b]">
+      <div className="flex h-[56px] shrink-0 items-center justify-between gap-[8px] border-b-[0.8px] border-[#ebebeb] bg-white px-[12px] md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:justify-normal md:px-[16px]">
+        {/* On phones the step tabs above already say "Video", so the title gives its room to the actions. */}
+        <h2 className="hidden min-w-0 items-center gap-[4px] md:flex text-[16px] leading-[24px] font-[620] tracking-[-0.16px] text-[#3b3b3b]">
           <span className="flex h-[20px] w-[20px] shrink-0 items-center justify-center text-[#212121]">
             <Video className="h-[20px] w-[20px]" strokeWidth={1.4} />
           </span>
@@ -522,7 +523,7 @@ export default function VideoSection({ videos }: { videos: VideoVersion[] }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => notify(`Downloading ${video.title} (${video.resolution})…`)}
-                className="inline-flex h-[32px] items-center rounded-[8px] bg-black/[0.06] px-[16px] py-[2px] text-[14px] leading-[24px] font-semibold text-black/85 transition hover:brightness-110 active:translate-y-px disabled:opacity-50"
+                className="inline-flex h-[32px] items-center rounded-[8px] bg-black/[0.06] px-[12px] py-[2px] md:px-[16px] text-[14px] leading-[24px] font-semibold text-black/85 transition hover:brightness-110 active:translate-y-px disabled:opacity-50"
               >
                 Download
               </a>
@@ -531,7 +532,7 @@ export default function VideoSection({ videos }: { videos: VideoVersion[] }) {
                 type="button"
                 disabled={!video}
                 onClick={() => notify(`Downloading ${video?.title ?? "video"} (${video?.resolution ?? ""})…`)}
-                className="inline-flex h-[32px] items-center rounded-[8px] bg-black/[0.06] px-[16px] py-[2px] text-[14px] leading-[24px] font-semibold text-black/85 transition hover:brightness-110 active:translate-y-px disabled:opacity-50"
+                className="inline-flex h-[32px] items-center rounded-[8px] bg-black/[0.06] px-[12px] py-[2px] md:px-[16px] text-[14px] leading-[24px] font-semibold text-black/85 transition hover:brightness-110 active:translate-y-px disabled:opacity-50"
               >
                 Download
               </button>
@@ -543,7 +544,7 @@ export default function VideoSection({ videos }: { videos: VideoVersion[] }) {
                 void navigator.clipboard?.writeText(link).catch(() => {});
                 notify("Share link copied to clipboard");
               }}
-              className="inline-flex h-[32px] items-center rounded-[8px] bg-[#006be8] px-[16px] py-[2px] text-[14px] leading-[24px] font-semibold text-white transition hover:bg-[#005fd0] active:translate-y-px"
+              className="inline-flex h-[32px] items-center rounded-[8px] bg-[#006be8] px-[12px] py-[2px] md:px-[16px] text-[14px] leading-[24px] font-semibold text-white transition hover:bg-[#005fd0] active:translate-y-px"
             >
               Share
             </button>
@@ -560,7 +561,7 @@ export default function VideoSection({ videos }: { videos: VideoVersion[] }) {
                   <div className="flex justify-center">
                     <Player key={video.id} video={video} />
                   </div>
-                  <div className="mt-[16px] flex w-full items-center justify-center gap-[12px] px-[16px] py-[8px]">
+                  <div className="mt-[16px] flex w-full flex-wrap items-center justify-center gap-x-[12px] gap-y-[4px] px-[16px] py-[8px]">
                     <p className="text-[15px] leading-[24px] font-[480] text-[#6f7173]">How did you find this video?</p>
                     <div className="flex shrink-0 items-start gap-[12px]">
                       <FeedbackButton

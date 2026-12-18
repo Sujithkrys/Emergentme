@@ -38,9 +38,9 @@ export default function DetailsModal({ project, onClose }: { project: Project; o
         role="dialog"
         aria-modal="true"
         aria-label={project.title}
-        className="fixed left-1/2 top-1/2 z-[60] flex w-[460px] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[16px] border-[0.8px] border-[#ebebeb] bg-white shadow-[0_10px_15px_-3px_rgba(0,0,0,0.1),0_4px_6px_-4px_rgba(0,0,0,0.1)]"
+        className="fixed left-1/2 top-1/2 z-[60] flex w-[460px] max-w-[calc(100vw-24px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[16px] border-[0.8px] border-[#ebebeb] bg-white shadow-[0_10px_15px_-3px_rgba(0,0,0,0.1),0_4px_6px_-4px_rgba(0,0,0,0.1)]"
       >
-        <div className="flex w-full items-start gap-[8px] border-b-[0.8px] border-[#ebebeb] px-[24px] pb-[20px] pt-[24px]">
+        <div className="flex w-full items-start gap-[8px] border-b-[0.8px] border-[#ebebeb] px-4 pb-4 pt-5 sm:px-[24px] sm:pb-[20px] sm:pt-[24px]">
           <div className="flex min-w-0 flex-1 items-center gap-[12px]">
             <div className="h-[40px] w-[40px] shrink-0 overflow-hidden rounded-[8px] border-[0.8px] border-black/[0.08] bg-white">
               {thumb && <MediaPlaceholder media={thumb} className="h-full w-full" />}

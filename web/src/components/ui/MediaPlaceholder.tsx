@@ -20,8 +20,8 @@ interface Props {
 const LABEL_SIZE = {
   sm: "text-xs",
   md: "text-sm",
-  lg: "text-2xl",
-  xl: "text-5xl",
+  lg: "text-lg sm:text-2xl",
+  xl: "text-3xl sm:text-5xl",
 };
 
 /**

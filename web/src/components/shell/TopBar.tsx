@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import type { AppTab } from "@/lib/types";
 import AccountMenu from "./AccountMenu";
@@ -131,10 +131,16 @@ interface TabProps {
 function Tab({ tab, active, showDivider, onSelect, onClose }: TabProps) {
   const isHome = tab.kind === "home";
   const activeBg = isHome ? ACTIVE_HOME_BG : ACTIVE_PROJECT_BG;
+  const ref = useRef<HTMLDivElement>(null);
+
+  // On narrow screens the strip scrolls; keep the selected tab in view.
+  useEffect(() => {
+    if (active) ref.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [active]);
 
   return (
-    <div className="flex shrink-0 items-center">
-      <div className={clsx("group relative", !isHome && "w-[208px] min-w-[120px] shrink")}>
+    <div ref={ref} className="flex shrink-0 items-center">
+      <div className={clsx("group relative", !isHome && "w-[150px] min-w-[104px] shrink sm:w-[208px] sm:min-w-[120px]")}>
         {active && (
           <>
             <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-t-lg" style={{ background: activeBg }}>
@@ -165,7 +171,7 @@ function Tab({ tab, active, showDivider, onSelect, onClose }: TabProps) {
           {isHome ? (
             <div className={clsx("flex items-center gap-1.5", active ? "text-[#1c1c1c]" : "text-[rgba(46,49,51,0.8)]")}>
               <HomeGridIcon />
-              <p>Home</p>
+              <p className="hidden sm:block">Home</p>
             </div>
           ) : (
             <>
@@ -245,13 +251,13 @@ export default function TopBar({ tabs, activeId, onSelect, onClose, onNewTab, on
 
         <div className="flex h-[56px] max-h-[56px] items-center justify-between pr-2">
           {/* left: mode toggle + tabs */}
-          <div className="mr-4 flex h-full w-full min-w-0 max-w-[calc(100%-280px)] flex-1 items-end overflow-hidden">
-            <div className="mb-2 flex shrink-0 items-center gap-1.5 pl-2">
+          <div className="mr-2 flex h-full w-full min-w-0 max-w-[calc(100%-84px)] flex-1 items-end overflow-hidden sm:mr-4 sm:max-w-[calc(100%-280px)]">
+            <div className="mb-2 hidden shrink-0 items-center gap-1.5 pl-2 md:flex">
               <ModeToggle />
             </div>
             <div className="flex min-w-0 flex-1 shrink-0 overflow-hidden">
               <div className="relative flex w-full items-center">
-                <div role="tablist" className="relative flex flex-1 items-end space-x-0 overflow-hidden pl-[12px] pr-[6px] pt-[3px]">
+                <div role="tablist" className="no-scrollbar relative flex flex-1 items-end space-x-0 overflow-x-auto overflow-y-hidden pl-[12px] pr-[6px] pt-[3px]">
                   {tabs.map((tab, i) => {
                     const active = tab.id === activeId;
                     const nextActive = tabs[i + 1]?.id === activeId;
@@ -285,16 +291,16 @@ export default function TopBar({ tabs, activeId, onSelect, onClose, onNewTab, on
           </div>
 
           {/* right: credits + avatar */}
-          <div className="flex min-w-[180px] shrink-0 items-center justify-end gap-2">
+          <div className="flex shrink-0 items-center justify-end gap-2 sm:min-w-[180px]">
             <button
               type="button"
               aria-label="Buy Credits"
               onClick={onBuyCredits}
-              className="relative flex h-8 items-center gap-1 overflow-hidden rounded-[30px] bg-[#ffea80] pl-2 pr-2 shadow-[0_0.727px_0.727px_0_rgba(0,0,0,0.1),0_0_20px_0_rgba(255,234,128,0.4),inset_0_-1.455px_0_0_rgba(0,0,0,0.2),inset_0_2.182px_3.636px_0_rgba(255,255,255,0.4)] transition-[filter] hover:brightness-[1.03] active:translate-y-px"
+              className="relative flex h-8 min-w-8 items-center justify-center gap-1 overflow-hidden rounded-[30px] bg-[#ffea80] pl-2 pr-2 shadow-[0_0.727px_0.727px_0_rgba(0,0,0,0.1),0_0_20px_0_rgba(255,234,128,0.4),inset_0_-1.455px_0_0_rgba(0,0,0,0.2),inset_0_2.182px_3.636px_0_rgba(255,255,255,0.4)] transition-[filter] hover:brightness-[1.03] active:translate-y-px"
             >
               <span className="shimmer-stripes-delayed pointer-events-none absolute inset-0" />
               <CoinIcon className="relative text-[#4d2e0f]" />
-              <span className="relative text-[14px] font-semibold leading-5 tracking-[-0.2px] text-[#4d2e0f]">Buy Credits</span>
+              <span className="relative hidden text-[14px] font-semibold leading-5 tracking-[-0.2px] text-[#4d2e0f] sm:inline">Buy Credits</span>
             </button>
             <div className="flex items-center justify-end gap-4">
               <div className="inline-flex">

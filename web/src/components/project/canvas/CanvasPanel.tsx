@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import clsx from "clsx";
-import { History, Image as ImageIcon, Info, Play, X } from "lucide-react";
+import { ChevronLeft, History, Image as ImageIcon, Info, Play, X } from "lucide-react";
 import type { CanvasSection, Project } from "@/lib/types";
 import { ScenesIcon, ScriptIcon, ThinX } from "./icons";
 import { versionsFor } from "./data";
@@ -76,7 +76,7 @@ export default function CanvasPanel({ project, section, onSectionChange, onClose
     <ToastProvider>
       <div className="relative flex h-full min-h-0 flex-col border-t-[0.8px] border-[#ebebeb] bg-[#fafafa]">
         {/* header row */}
-        <div className="grid h-[56px] shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-[8px] bg-[#fafafa] px-[12px] py-[8px]">
+        <div className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-[8px] bg-[#fafafa] px-[12px] py-[8px] md:h-[56px] md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
           <div className="relative justify-self-start">
             <button
               type="button"
@@ -107,7 +107,7 @@ export default function CanvasPanel({ project, section, onSectionChange, onClose
           <div
             role="tablist"
             aria-label="Production steps"
-            className="grid grid-cols-4 gap-[4px] rounded-[8px] bg-white p-[2px] shadow-[inset_0_0_0_1px_#ebebeb]"
+            className="order-last col-span-2 grid grid-cols-4 gap-[4px] rounded-[8px] bg-white p-[2px] shadow-[inset_0_0_0_1px_#ebebeb] md:order-none md:col-span-1"
           >
             {TABS.map((t) => {
               const active = t.id === section;
@@ -119,7 +119,7 @@ export default function CanvasPanel({ project, section, onSectionChange, onClose
                   aria-selected={active}
                   onClick={() => onSectionChange(t.id)}
                   className={clsx(
-                    "flex h-[28px] w-[101px] items-center justify-center gap-[4px] rounded-[8px] px-[8px] py-[2px] transition-colors",
+                    "flex h-[32px] min-w-0 items-center justify-center gap-[4px] rounded-[8px] px-[4px] py-[2px] transition-colors md:h-[28px] md:w-[101px] md:px-[8px]",
                     active ? "bg-[#ebebeb] text-[#212121]" : "text-[#6f7173] hover:bg-black/[0.03] hover:text-[#3b3b3b]",
                   )}
                 >
@@ -145,15 +145,24 @@ export default function CanvasPanel({ project, section, onSectionChange, onClose
               type="button"
               aria-label="Hide panel"
               onClick={onClose}
-              className="inline-flex h-[24px] w-[24px] items-center justify-center rounded-full text-[#6f7173] transition hover:bg-black/[0.06] active:scale-95"
+              className="hidden h-[24px] w-[24px] items-center justify-center rounded-full text-[#6f7173] transition hover:bg-black/[0.06] active:scale-95 lg:inline-flex"
             >
               <X className="h-[14px] w-[14px]" strokeWidth={2} />
+            </button>
+            {/* Below 1024px the canvas replaces the chat, so closing it reads as going back. */}
+            <button
+              type="button"
+              onClick={onClose}
+              className="inline-flex h-[32px] items-center gap-[2px] rounded-[8px] pl-[4px] pr-[8px] text-[14px] font-medium leading-[24px] text-[#3b3b3b] transition hover:bg-black/[0.06] active:scale-95 lg:hidden"
+            >
+              <ChevronLeft className="h-[16px] w-[16px]" strokeWidth={1.8} />
+              Chat
             </button>
           </div>
         </div>
 
         {/* body */}
-        <div className={clsx("flex min-h-0 flex-1 gap-[12px] px-[12px] pb-[12px]", versionsOpen && "pt-[16px]")}>
+        <div className={clsx("flex min-h-0 flex-1 gap-[12px] px-[12px] pb-[12px]", versionsOpen && "pt-[8px] md:pt-[16px]")}>
           {versionsOpen && (
             <VersionsRail
               versions={versions}
@@ -163,7 +172,13 @@ export default function CanvasPanel({ project, section, onSectionChange, onClose
               onToggleSave={toggleSave}
             />
           )}
-          <div className="relative isolate flex min-w-0 flex-1 flex-col overflow-hidden rounded-[16px] border-[0.8px] border-[#ebebeb] bg-white shadow-[0_4px_2px_rgba(0,0,0,0.05)]">
+          <div
+            className={clsx(
+              "relative isolate min-w-0 flex-1 flex-col overflow-hidden rounded-[16px] border-[0.8px] border-[#ebebeb] bg-white shadow-[0_4px_2px_rgba(0,0,0,0.05)]",
+              // On phones the versions list takes the whole width while it is open.
+              versionsOpen ? "hidden md:flex" : "flex",
+            )}
+          >
             {/* dotted canvas */}
             <span className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle,rgba(0,0,0,0.075)_0.9px,transparent_1.2px)] bg-[length:10px_10px] bg-[position:5px_5px]" />
             <div key={section} className="relative z-10 flex h-full min-h-0 flex-col">

@@ -2,9 +2,10 @@
 
 import { toast } from "./toast";
 
+/** Support chat launcher. Hidden on phones, where it would cover the composers' send buttons. */
 export default function HelpButton() {
   return (
-    <div className="group pointer-events-none fixed bottom-5 right-5 z-[10002] h-12 w-12">
+    <div className="group pointer-events-none fixed bottom-5 right-5 z-[10002] hidden h-12 w-12 md:block">
       <button
         type="button"
         aria-label="Open support chat"

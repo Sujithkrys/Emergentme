@@ -86,3 +86,48 @@ export default function CanvasNavCard({ title, highlighted, onOpen, onInfo }: Ca
     </div>
   );
 }
+
+/**
+ * Phone version of the card: one row of the four steps above the chat, since a floating card
+ * would cover the messages on a narrow screen.
+ */
+export function CanvasNavStrip({ title, highlighted, onOpen, onInfo }: CanvasNavCardProps) {
+  return (
+    <nav
+      aria-label="Video creation progress"
+      className="flex items-center gap-1 rounded-[14px] border-[0.8px] border-[#ebebeb] bg-white p-1 shadow-[0_4px_12px_-6px_rgba(0,0,0,0.12)]"
+    >
+      <div className="grid min-w-0 flex-1 grid-cols-4 gap-1">
+        {ROWS.map(({ id, label, Icon }) => {
+          const active = id === highlighted;
+          return (
+            <button
+              key={id}
+              type="button"
+              aria-label={`Open ${label} in canvas`}
+              onClick={() => onOpen(id)}
+              className={clsx(
+                "flex h-9 min-w-0 items-center justify-center gap-1 rounded-[10px] px-1 text-[13px] leading-5 tracking-[-0.13px] transition-colors",
+                active
+                  ? "bg-[#006be8] font-[620] text-white"
+                  : "font-[520] text-[#3b3b3b] hover:bg-black/[0.04] active:bg-black/[0.06]",
+              )}
+            >
+              {/* The smallest phones drop the icons so the four labels still fit. */}
+              <Icon className="hidden h-[18px] w-[18px] shrink-0 min-[380px]:block" strokeWidth={1.5} />
+              <span className="truncate">{label}</span>
+            </button>
+          );
+        })}
+      </div>
+      <button
+        type="button"
+        aria-label={`Details of ${title}`}
+        onClick={onInfo}
+        className="inline-flex h-9 w-8 shrink-0 items-center justify-center rounded-[10px] text-[#6f7173] transition hover:bg-black/[0.06] active:scale-95"
+      >
+        <Info className="h-[18px] w-[18px]" strokeWidth={1.4} />
+      </button>
+    </nav>
+  );
+}
