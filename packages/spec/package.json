@@ -1,0 +1,44 @@
+{
+  "name": "@mintframe/spec",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mintframe VideoSpec: zod schema, timeline and schedules, lints, presets, fixtures, CLI",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./generated/videospec.schema.json": "./generated/videospec.schema.json",
+    "./generated/catalog.json": "./generated/catalog.json",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "mintframe-spec": "./dist/cli.mjs"
+  },
+  "files": [
+    "dist",
+    "generated"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsup && tsx scripts/generate.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "ajv": "8.17.1",
+    "tsup": "8.5.1",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { CreateMode, VideoSettings } from "@/lib/types";
+import type { CreateOptions } from "@/components/shell/create";
 import { BRAND } from "@/config/brand";
 import ProjectPicker from "./hero/ProjectPicker";
 import ModeTabs from "./hero/ModeTabs";
@@ -10,7 +11,7 @@ import PromoBanner from "./hero/PromoBanner";
 import { DEFAULT_MODE, MODES } from "./hero/modes";
 
 export interface HomeHeroProps {
-  onCreate: (prompt: string, settings: VideoSettings) => void;
+  onCreate: (prompt: string, settings: VideoSettings, options?: CreateOptions) => void;
 }
 
 const PROMO_SETTINGS: VideoSettings = { resolution: "1080p", format: "16:9" };
@@ -35,8 +36,8 @@ export default function HomeHero({ onCreate }: HomeHeroProps) {
         <div className="w-full max-w-[820px] px-6 pt-6">
           <div className="rounded-[18px]">
             <ModeTabs active={mode} onChange={setMode} />
-            <PromptBox mode={modeConfig} onSubmit={onCreate} />
-            <PromoBanner onAction={() => onCreate(BRAND.promo.body, PROMO_SETTINGS)} />
+            <PromptBox mode={modeConfig} onSubmit={(prompt, settings) => onCreate(prompt, settings, { mode })} />
+            <PromoBanner onAction={() => onCreate(BRAND.promo.body, PROMO_SETTINGS, { templateId: "saas-launch" })} />
           </div>
         </div>
       </div>

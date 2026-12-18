@@ -1,4 +1,5 @@
 import { GRADIENTS as G, TEMPLATE_CATEGORIES, TEMPLATES } from "@/lib/mock-data";
+import type { ProjectSummary } from "@/lib/api";
 import type { Media, Template, TemplateCategory } from "@/lib/types";
 
 /* ------------------------------------------------------------------ */
@@ -178,6 +179,25 @@ export interface MyVideoItem {
   title: string;
   updatedDays: number;
   media: Media;
+  /** Set for videos that come from the backend; opening the row opens the project. */
+  projectId?: string;
+}
+
+/** A backend project row as a "My videos" item: its poster over a stable gradient. */
+export function myVideoFromSummary(p: ProjectSummary, now: number): MyVideoItem {
+  let h = 0;
+  for (const ch of p.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const updated = Date.parse(p.updatedAt);
+  return {
+    id: p.id,
+    projectId: p.id,
+    title: p.title || "Untitled video",
+    updatedDays: Number.isFinite(updated) ? Math.max(0, Math.floor((now - updated) / 86_400_000)) : 0,
+    media: {
+      gradient: PALETTE[h % PALETTE.length],
+      ...(p.posterUrl ? { src: p.posterUrl, kind: "image" as const } : {}),
+    },
+  };
 }
 
 export const MY_VIDEO_ITEMS: MyVideoItem[] = [

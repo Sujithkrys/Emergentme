@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import MediaPlaceholder from "@/components/ui/MediaPlaceholder";
 import { BRAND } from "@/config/brand";
+import { downloadUrl } from "@/lib/api";
 import { GRADIENTS } from "@/lib/mock-data";
 import type { VideoVersion } from "@/lib/types";
 import { CoinIcon, PolishIcon } from "./icons";
@@ -181,14 +182,21 @@ const CHROME_BTN =
   "grid h-[28px] w-[28px] place-items-center rounded-full text-white/95 transition hover:bg-white/15 active:scale-95";
 
 function Player({ video }: { video: VideoVersion }) {
-  const duration = parseDuration(video.durationLabel);
+  const src = video.media.kind === "video" ? video.media.src : undefined;
+  const [realDuration, setRealDuration] = useState<number | null>(null);
+  const duration = realDuration ?? parseDuration(video.durationLabel);
   const [playing, setPlaying] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [muted, setMuted] = useState(false);
+  const [videoState, setVideoState] = useState<"loading" | "ready" | "error">("loading");
   const frameRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  /** The rendered MP4 drives playback; without one (mock / still rendering) a timer stands in. */
+  const live = Boolean(src) && videoState !== "error";
 
+  // Mock playback clock (no real video).
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || live) return;
     const id = window.setInterval(() => {
       setElapsed((e) => {
         const next = e + 0.1;
@@ -200,20 +208,77 @@ function Player({ video }: { video: VideoVersion }) {
       });
     }, 100);
     return () => window.clearInterval(id);
-  }, [playing, duration]);
+  }, [playing, duration, live]);
+
+  // Real playback: the element follows the play/pause and mute state.
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el || !live) return;
+    if (playing) {
+      el.play().catch(() => setPlaying(false));
+    } else {
+      el.pause();
+    }
+  }, [playing, live]);
+
+  useEffect(() => {
+    if (videoRef.current) videoRef.current.muted = muted;
+  }, [muted]);
+
+  const seekTo = (t: number) => {
+    const next = Math.min(Math.max(0, t), Math.max(0, duration - 0.1));
+    setElapsed(next);
+    if (live && videoRef.current) videoRef.current.currentTime = next;
+  };
+  const seek = (delta: number) => seekTo(elapsed + delta);
 
   const started = playing || elapsed > 0;
-  const seek = (delta: number) => setElapsed((e) => Math.min(Math.max(0, e + delta), duration - 0.1));
+  const frameAspect = src && video.media.aspect ? video.media.aspect : 9 / 16;
 
   return (
     <div
       ref={frameRef}
       aria-label="Video player"
-      className="group/player relative h-[476px] w-[268px] shrink-0 overflow-hidden rounded-[16px] bg-[#060606]"
+      className={clsx(
+        "group/player relative shrink-0 overflow-hidden rounded-[16px] bg-[#060606]",
+        // Portrait box by default (mock + 9:16); a rendered landscape or square film gets a box of its own shape.
+        frameAspect > 1.01 ? "w-full max-w-[720px]" : frameAspect > 0.99 ? "h-[476px] w-[476px] max-w-full" : "h-[476px] w-[268px]",
+      )}
+      style={frameAspect > 1.01 ? { aspectRatio: String(frameAspect) } : undefined}
     >
       <div className="absolute inset-0">
-        <MediaPlaceholder media={video.media} className="h-full w-full" />
+        <MediaPlaceholder media={src ? { ...video.media, src: undefined } : video.media} className="h-full w-full" />
       </div>
+      {live && (
+        <video
+          ref={videoRef}
+          src={src}
+          poster={video.media.poster}
+          playsInline
+          preload="metadata"
+          onLoadedMetadata={(e) => {
+            const d = e.currentTarget.duration;
+            if (Number.isFinite(d) && d > 0) setRealDuration(d);
+            setVideoState("ready");
+          }}
+          onTimeUpdate={(e) => setElapsed(e.currentTarget.currentTime)}
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          onEnded={(e) => {
+            e.currentTarget.currentTime = 0;
+            setElapsed(0);
+            setPlaying(false);
+          }}
+          onError={() => {
+            setVideoState("error");
+            setPlaying(false);
+          }}
+          className={clsx(
+            "absolute inset-0 h-full w-full bg-[#060606] object-contain transition-opacity duration-300",
+            videoState === "ready" ? "opacity-100" : "opacity-0",
+          )}
+        />
+      )}
       {/* scrim */}
       <div className="pointer-events-none absolute inset-0 bg-[rgba(6,6,6,0.1)] bg-[linear-gradient(rgba(6,6,6,0.35),transparent_22%,transparent_70%,rgba(6,6,6,0.55))]" />
       {/* click target */}
@@ -286,7 +351,7 @@ function Player({ video }: { video: VideoVersion }) {
             tabIndex={0}
             onClick={(e) => {
               const r = e.currentTarget.getBoundingClientRect();
-              setElapsed(Math.min(duration - 0.1, ((e.clientX - r.left) / r.width) * duration));
+              seekTo(((e.clientX - r.left) / r.width) * duration);
             }}
             className="relative h-[14px] flex-1 cursor-pointer"
           >
@@ -294,7 +359,7 @@ function Player({ video }: { video: VideoVersion }) {
               <div className="h-full rounded-full bg-white" style={{ width: `${(elapsed / duration) * 100}%` }} />
             </div>
           </div>
-          <span className="text-white/70">{video.durationLabel}</span>
+          <span className="text-white/70">{realDuration ? fmt(realDuration) : video.durationLabel}</span>
         </div>
         <button
           type="button"
@@ -427,6 +492,7 @@ function FeedbackButton({
 
 export default function VideoSection({ videos }: { videos: VideoVersion[] }) {
   const video = videos[videos.length - 1];
+  const mp4 = video?.media.kind === "video" ? video.media.src : undefined;
   const [feedback, setFeedback] = useState<"good" | "bad" | null>(null);
   const notify = useToast();
 
@@ -449,18 +515,32 @@ export default function VideoSection({ videos }: { videos: VideoVersion[] }) {
         </div>
         <div className="justify-self-end">
           <div className="flex shrink-0 items-center gap-[8px]">
-            <button
-              type="button"
-              disabled={!video}
-              onClick={() => notify(`Downloading ${video?.title ?? "video"} (${video?.resolution ?? ""})…`)}
-              className="inline-flex h-[32px] items-center rounded-[8px] bg-black/[0.06] px-[16px] py-[2px] text-[14px] leading-[24px] font-semibold text-black/85 transition hover:brightness-110 active:translate-y-px disabled:opacity-50"
-            >
-              Download
-            </button>
+            {mp4 ? (
+              <a
+                href={downloadUrl(mp4, `${video.title}.mp4`)}
+                download={`${video.title}.mp4`}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => notify(`Downloading ${video.title} (${video.resolution})…`)}
+                className="inline-flex h-[32px] items-center rounded-[8px] bg-black/[0.06] px-[16px] py-[2px] text-[14px] leading-[24px] font-semibold text-black/85 transition hover:brightness-110 active:translate-y-px disabled:opacity-50"
+              >
+                Download
+              </a>
+            ) : (
+              <button
+                type="button"
+                disabled={!video}
+                onClick={() => notify(`Downloading ${video?.title ?? "video"} (${video?.resolution ?? ""})…`)}
+                className="inline-flex h-[32px] items-center rounded-[8px] bg-black/[0.06] px-[16px] py-[2px] text-[14px] leading-[24px] font-semibold text-black/85 transition hover:brightness-110 active:translate-y-px disabled:opacity-50"
+              >
+                Download
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {
-                void navigator.clipboard?.writeText(`${window.location.origin}/share/${video?.id ?? "video"}`).catch(() => {});
+                const link = mp4 ?? `${window.location.origin}/share/${video?.id ?? "video"}`;
+                void navigator.clipboard?.writeText(link).catch(() => {});
                 notify("Share link copied to clipboard");
               }}
               className="inline-flex h-[32px] items-center rounded-[8px] bg-[#006be8] px-[16px] py-[2px] text-[14px] leading-[24px] font-semibold text-white transition hover:bg-[#005fd0] active:translate-y-px"

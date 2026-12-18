@@ -7,10 +7,14 @@ import TemplatesSection from "./templates/TemplatesSection";
 import FloatingPromptBar from "./templates/FloatingPromptBar";
 import HomeFooter from "./templates/HomeFooter";
 import type { VideoSettings } from "@/lib/types";
+import { templateIdFor } from "@/lib/template-ids";
+import type { CreateOptions } from "@/components/shell/create";
 
 interface Props {
-  onCreate: (prompt: string, settings: VideoSettings) => void;
+  onCreate: (prompt: string, settings: VideoSettings, options?: CreateOptions) => void;
   onOpenDemo: () => void;
+  /** Open a backend project from "My videos" */
+  onOpenProject?: (id: string) => void;
 }
 
 const DEFAULT_SETTINGS: VideoSettings = { resolution: "720p", format: "auto" };
@@ -44,7 +48,7 @@ const GLOW_STYLE: React.CSSProperties = {
   ].join(", "),
 };
 
-export default function HomeView({ onCreate, onOpenDemo }: Props) {
+export default function HomeView({ onCreate, onOpenDemo, onOpenProject }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
   const [heroVisible, setHeroVisible] = useState(true);
@@ -80,7 +84,8 @@ export default function HomeView({ onCreate, onOpenDemo }: Props) {
         <IdeaCards onTry={(p) => onCreate(p, DEFAULT_SETTINGS)} onOpenSource={onOpenDemo} />
         <TemplatesSection
           scrollRoot={scrollRef}
-          onUseTemplate={(tpl) => onCreate(tpl.prompt, DEFAULT_SETTINGS)}
+          onUseTemplate={(tpl) => onCreate(tpl.prompt, DEFAULT_SETTINGS, { templateId: templateIdFor(tpl) })}
+          onOpenProject={onOpenProject}
         />
         <HomeFooter
           onKeepCreating={() => scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" })}

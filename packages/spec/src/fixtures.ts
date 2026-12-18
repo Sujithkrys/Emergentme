@@ -1,0 +1,507 @@
+/**
+ * Three complete sample specs, used by the mock director, the worker's local renders and tests.
+ * All products, people and numbers are fictional.
+ */
+import type { VideoSpec } from "./spec.js";
+
+const ledgerly: VideoSpec = {
+  version: 1,
+  meta: {
+    title: "Ledgerly launch",
+    template: "saas-launch",
+    concept:
+      "It is the 3rd of the month and the books are still open: receipts missing, feeds out of sync, hundreds of transactions waiting. Ledgerly arrives on the drop and does the close itself. One plain request starts an agent that matches, categorises and reconciles November; the reconciliation view comes up clean, and the three exceptions it could not settle are approved in one click. The payoff: close the month by Monday.",
+    language: "en",
+    aspect: "16:9",
+    resolution: "1080p",
+    notes: "Sample film. Ledgerly, its sample data and the URL are placeholders to replace with your product's real details.",
+  },
+  brand: {
+    name: "Ledgerly",
+    tagline: "Bookkeeping that closes itself",
+    url: "ledgerly.app",
+    logoAssetUrl: null,
+    palette: { bg: "#0A0A0C", surface: "#16161A", ink: "#F5F5F7", muted: "#8E8E96", accent: "#34D399", accent2: null },
+    fontDisplay: "Inter Tight",
+    fontText: "Inter",
+  },
+  style: { preset: "keynote-dark", background: "spotlight", motion: "punchy", grain: true, captions: false },
+  music: { bpm: 120, mood: "driving", dropSceneId: "s3" },
+  voiceover: { mode: "none", audioUrl: null, provider: null, voice: null },
+  scenes: [
+    {
+      id: "s1",
+      type: "hook",
+      beats: 6,
+      transition: "cut",
+      vo: null,
+      props: { lines: ["The 3rd of the month.", "Books still open."], style: "words", stat: null },
+    },
+    {
+      id: "s2",
+      type: "problem",
+      beats: 6,
+      transition: "cut",
+      vo: "Receipts go missing. Feeds drift. Deadlines slip.",
+      props: {
+        headline: "Your team is still chasing receipts",
+        pains: ["412 transactions waiting to be categorised", "Receipt missing: cloud hosting, $4,812.55", "Card feed out of sync since Tuesday"],
+      },
+    },
+    {
+      id: "s3",
+      type: "logo-reveal",
+      beats: 8,
+      transition: "zoom",
+      vo: null,
+      props: { tagline: "Bookkeeping that closes itself" },
+    },
+    {
+      id: "s4",
+      type: "prompt",
+      beats: 8,
+      transition: "cut",
+      vo: "Just tell it what you need.",
+      props: { label: "Ask Ledgerly", text: "Close November and flag anything missing a receipt.", submit: "Run" },
+    },
+    {
+      id: "s5",
+      type: "agent-working",
+      beats: 8,
+      transition: "cut",
+      vo: "It matches, categorises and reconciles, line by line.",
+      props: {
+        title: "Closing November",
+        steps: ["Matching 412 November transactions", "Categorising to your chart of accounts", "Flagging 3 missing receipts", "Reconciling payouts and card feeds"],
+      },
+    },
+    {
+      id: "s6",
+      type: "ui-showcase",
+      beats: 6,
+      transition: "cut",
+      vo: null,
+      props: {
+        headline: "Every account, reconciled",
+        camera: "push",
+        screen: {
+          kind: "table",
+          appName: "Ledgerly",
+          title: "November close",
+          nav: null,
+          items: [
+            { id: "payouts", label: "Payment processor payouts", value: "$184,226.41", status: "good" },
+            { id: "operating", label: "Operating account 4821", value: "$92,418.37", status: "good" },
+            { id: "card", label: "Corporate card 1009", value: "$18,904.12", status: "good" },
+            { id: "payroll", label: "Payroll clearing", value: "$61,318.90", status: "good" },
+            { id: "review", label: "Needs review", value: "3 items", status: "warn" },
+          ],
+          chart: null,
+          primary: "Close month",
+        },
+      },
+    },
+    {
+      id: "s7",
+      type: "feature-demo",
+      beats: 10,
+      transition: "cut",
+      vo: "You only review what it couldn't settle.",
+      props: {
+        headline: "Approve exceptions in one click",
+        screen: {
+          kind: "table",
+          appName: "Ledgerly",
+          title: "Needs review (3)",
+          nav: null,
+          items: [
+            { id: "travel", label: "Team offsite flights", value: "$2,140.60", status: "warn" },
+            { id: "seats", label: "Design tool seats", value: "$480.15", status: "warn" },
+            { id: "hosting", label: "Cloud hosting invoice", value: "$4,812.55", status: "warn" },
+            { id: "refund", label: "Customer refund 1182", value: "-$129.00", status: "good" },
+          ],
+          chart: null,
+          primary: "Approve all",
+        },
+        actions: [
+          { kind: "move", target: "item:travel", text: null, beat: 3 },
+          { kind: "highlight", target: "item:travel", text: "Receipt matched from email", beat: 5 },
+          { kind: "click", target: "primary", text: null, beat: 7 },
+        ],
+        zoom: "primary",
+      },
+    },
+    {
+      id: "s8",
+      type: "feature-grid",
+      beats: 8,
+      transition: "cut",
+      vo: null,
+      props: {
+        headline: "Built for the month-end close",
+        items: [
+          { icon: "receipt", title: "Receipt capture", body: "Snap or forward a receipt. It lands on the right line." },
+          { icon: "refresh-cw", title: "Live reconciliation", body: "Bank, card and payout feeds matched every hour." },
+          { icon: "shield-check", title: "Audit-ready trail", body: "Every change logged with who, when and why." },
+        ],
+      },
+    },
+    {
+      id: "s9",
+      type: "tagline",
+      beats: 6,
+      transition: "cut",
+      vo: null,
+      props: { text: "Close the month by Monday.", emphasis: "Monday" },
+    },
+    {
+      id: "s10",
+      type: "cta",
+      beats: 6,
+      transition: "cut",
+      vo: null,
+      props: { headline: "Start your first close", button: "Start free trial", url: "ledgerly.app" },
+    },
+    {
+      id: "s11",
+      type: "logo-outro",
+      beats: 8,
+      transition: "fade",
+      vo: null,
+      props: { url: "ledgerly.app" },
+    },
+  ],
+};
+
+const nimbusAi: VideoSpec = {
+  version: 1,
+  meta: {
+    title: "Nimbus AI launch",
+    template: "saas-launch",
+    concept:
+      "Forty-two minutes of decisions and nobody took notes; by Friday the follow-ups have slipped. Nimbus AI, the meeting notes agent, sits in the call and listens, then writes the recap before the call ends: three decisions, five action items with owners and due dates, a drafted follow-up. Later, anyone can ask what was decided and get the answer with the exact moment it was said. Calm and editorial on off-white paper, closing on an invitation to try it on the next call.",
+    language: "en",
+    aspect: "16:9",
+    resolution: "1080p",
+    notes: "Sample film. Nimbus AI, the meeting, the people and the URL are placeholders to replace with your product's real details.",
+  },
+  brand: {
+    name: "Nimbus AI",
+    tagline: "The meeting notes agent",
+    url: "nimbusnotes.app",
+    logoAssetUrl: null,
+    palette: { bg: "#FAFAF7", surface: "#FFFFFF", ink: "#111114", muted: "#62626B", accent: "#2F6BFF", accent2: null },
+    fontDisplay: "Geist",
+    fontText: "Inter",
+  },
+  style: { preset: "minimal-light", background: "solid", motion: "calm", grain: false, captions: false },
+  music: { bpm: 120, mood: "minimal", dropSceneId: "s3" },
+  voiceover: { mode: "none", audioUrl: null, provider: null, voice: null },
+  scenes: [
+    {
+      id: "s1",
+      type: "hook",
+      beats: 6,
+      transition: "cut",
+      vo: null,
+      props: { lines: ["42 minutes of decisions.", "Zero notes."], style: "words", stat: null },
+    },
+    {
+      id: "s2",
+      type: "problem",
+      beats: 6,
+      transition: "cut",
+      vo: "By Friday, nobody remembers who said what.",
+      props: {
+        headline: "Then the follow-ups slip",
+        pains: ["Who owns the pricing follow-up?", "Decisions buried in a 42-minute recording", "Action items scattered across five docs"],
+      },
+    },
+    {
+      id: "s3",
+      type: "logo-reveal",
+      beats: 8,
+      transition: "zoom",
+      vo: null,
+      props: { tagline: "The meeting notes agent" },
+    },
+    {
+      id: "s4",
+      type: "ui-showcase",
+      beats: 8,
+      transition: "cut",
+      vo: "It joins your calls and listens for what matters.",
+      props: {
+        headline: "It listens, so you can talk",
+        camera: "pan",
+        screen: {
+          kind: "chat",
+          appName: "Nimbus AI",
+          title: "Q4 pricing review",
+          nav: null,
+          items: [
+            { id: "m1", label: "Let's move annual plans to two months free instead of one.", value: "Maya, 10:02", status: "neutral" },
+            { id: "m2", label: "Agreed, as long as it ships before the January renewals.", value: "Kwame, 10:03", status: "neutral" },
+            { id: "m3", label: "Decision: annual plans get two months free from January 6.", value: "Nimbus AI", status: "accent" },
+            { id: "m4", label: "Action: Maya updates the pricing page by Friday.", value: "Nimbus AI", status: "good" },
+          ],
+          chart: null,
+          primary: null,
+        },
+      },
+    },
+    {
+      id: "s5",
+      type: "agent-working",
+      beats: 8,
+      transition: "cut",
+      vo: "Then writes the recap before the call ends.",
+      props: {
+        title: "Writing your recap",
+        steps: ["Transcribing 42 minutes of audio", "Pulling out 3 decisions", "Assigning 5 action items", "Drafting the follow-up email"],
+      },
+    },
+    {
+      id: "s6",
+      type: "feature-demo",
+      beats: 10,
+      transition: "cut",
+      vo: "Every task lands with an owner and a due date.",
+      props: {
+        headline: "Action items, already assigned",
+        screen: {
+          kind: "kanban",
+          appName: "Nimbus AI",
+          title: "Action items (5)",
+          nav: null,
+          items: [
+            { id: "pricing", label: "Update pricing page", value: "Maya, Fri", status: "accent" },
+            { id: "legal", label: "Review annual terms with legal", value: "Kwame, Thu", status: "good" },
+            { id: "announce", label: "Announce change to customers", value: "Ines, Jan 6", status: "good" },
+            { id: "uptake", label: "Track annual plan uptake", value: "Aiko, Jan 20", status: "good" },
+            { id: "faq", label: "Refresh billing FAQ", value: "Maya, Mon", status: "good" },
+          ],
+          chart: null,
+          primary: "Send recap",
+        },
+        actions: [
+          { kind: "highlight", target: "item:pricing", text: "Owner and due date set", beat: 3 },
+          { kind: "move", target: "item:legal", text: null, beat: 5 },
+          { kind: "click", target: "primary", text: null, beat: 7 },
+        ],
+        zoom: "primary",
+      },
+    },
+    {
+      id: "s7",
+      type: "prompt",
+      beats: 8,
+      transition: "cut",
+      vo: "Ask anything about any meeting.",
+      props: { label: "Ask Nimbus", text: "What did we decide about annual pricing last week?", submit: "Ask" },
+    },
+    {
+      id: "s8",
+      type: "ui-showcase",
+      beats: 6,
+      transition: "cut",
+      vo: "Each answer cites the exact moment.",
+      props: {
+        headline: "Answers come from the transcript",
+        camera: "tilt",
+        screen: {
+          kind: "editor",
+          appName: "Nimbus AI",
+          title: "Annual pricing decision",
+          nav: null,
+          items: [
+            { id: "answer", label: "Annual plans get two months free", value: "Decided", status: "accent" },
+            { id: "start", label: "Starts with January renewals", value: "Jan 6", status: "good" },
+            { id: "owner", label: "Maya updates the pricing page", value: "Fri", status: "good" },
+            { id: "source", label: "From: Q4 pricing review, 10:04", value: null, status: "neutral" },
+          ],
+          chart: null,
+          primary: "Share answer",
+        },
+      },
+    },
+    {
+      id: "s9",
+      type: "feature-grid",
+      beats: 8,
+      transition: "cut",
+      vo: null,
+      props: {
+        headline: "Works the way your team does",
+        items: [
+          { icon: "calendar", title: "Calendar autopilot", body: "Joins every call you schedule. No bot to invite." },
+          { icon: "languages", title: "Multilingual calls", body: "Transcribes calls that switch languages midway." },
+          { icon: "list-checks", title: "Syncs action items", body: "Pushes tasks to the tracker your team already uses." },
+          { icon: "lock", title: "Private by default", body: "Recordings stay in your workspace. You choose who sees." },
+        ],
+      },
+    },
+    {
+      id: "s10",
+      type: "tagline",
+      beats: 6,
+      transition: "cut",
+      vo: null,
+      props: { text: "Be in the meeting, not the minutes.", emphasis: "meeting" },
+    },
+    {
+      id: "s11",
+      type: "cta",
+      beats: 6,
+      transition: "cut",
+      vo: "Try it on your next call.",
+      props: { headline: "Bring Nimbus to your next call", button: "Get started free", url: "nimbusnotes.app" },
+    },
+    {
+      id: "s12",
+      type: "logo-outro",
+      beats: 8,
+      transition: "fade",
+      vo: null,
+      props: { url: "nimbusnotes.app" },
+    },
+  ],
+};
+
+const pulseboard: VideoSpec = {
+  version: 1,
+  meta: {
+    title: "Pulseboard launch reel",
+    template: "saas-launch",
+    concept:
+      "A 24-second vertical reel for product teams. Traffic is up 40% and revenue has not moved. Pulseboard drops in as the analytics tool that answers why: a live checkout funnel, a search that finds the drop-off, a click into mobile checkout and the coupon bug highlighted on the dashboard, then the +23.4% conversion after one fix. Punchy cuts, big type, ending on the lockup.",
+    language: "en",
+    aspect: "9:16",
+    resolution: "1080p",
+    notes: "Sample reel. Pulseboard, its funnel data and the URL are placeholders to replace with your product's real details.",
+  },
+  brand: {
+    name: "Pulseboard",
+    tagline: "Analytics that answers why",
+    url: "pulseboard.io",
+    logoAssetUrl: null,
+    palette: { bg: "#08080A", surface: "#141418", ink: "#FFFFFF", muted: "#9A9AA3", accent: "#FF5C39", accent2: "#FF8A3D" },
+    fontDisplay: "Inter Tight",
+    fontText: "Inter",
+  },
+  style: { preset: "social-reel", background: "spotlight", motion: "punchy", grain: true, captions: false },
+  music: { bpm: 120, mood: "driving", dropSceneId: "s2" },
+  voiceover: { mode: "none", audioUrl: null, provider: null, voice: null },
+  scenes: [
+    {
+      id: "s1",
+      type: "hook",
+      beats: 8,
+      transition: "cut",
+      vo: null,
+      props: { lines: ["Traffic is up 40%.", "Revenue hasn't moved."], style: "words", stat: null },
+    },
+    {
+      id: "s2",
+      type: "logo-reveal",
+      beats: 6,
+      transition: "zoom",
+      vo: null,
+      props: { tagline: "Analytics that answers why" },
+    },
+    {
+      id: "s3",
+      type: "ui-showcase",
+      beats: 6,
+      transition: "cut",
+      vo: null,
+      props: {
+        headline: "Every funnel, live",
+        camera: "tilt",
+        screen: {
+          kind: "analytics",
+          appName: "Pulseboard",
+          title: "Checkout funnel, 30 days",
+          nav: null,
+          items: [
+            { id: "visit", label: "Visited pricing", value: "48,213", status: "good" },
+            { id: "trial", label: "Started trial", value: "9,874", status: "good" },
+            { id: "checkout", label: "Reached checkout", value: "3,129", status: "warn" },
+            { id: "paid", label: "Paid", value: "1,046", status: "good" },
+          ],
+          chart: [12, 18, 17, 24, 29, 27, 35, 41, 38, 46],
+          primary: null,
+        },
+      },
+    },
+    {
+      id: "s4",
+      type: "feature-demo",
+      beats: 10,
+      transition: "cut",
+      vo: "Search it, click in, and the bug is right there.",
+      props: {
+        headline: "Find the drop-off in seconds",
+        screen: {
+          kind: "dashboard",
+          appName: "Pulseboard",
+          title: "Why is checkout down?",
+          nav: null,
+          items: [
+            { id: "mobile", label: "Mobile web checkout", value: "-38%", status: "accent" },
+            { id: "desktop", label: "Desktop checkout", value: "+2%", status: "good" },
+            { id: "coupon", label: "Coupon field errors", value: "1,204", status: "warn" },
+            { id: "latency", label: "Payment step latency", value: "2.8 s", status: "good" },
+          ],
+          chart: [42, 41, 43, 40, 31, 24, 22, 23],
+          primary: "Create alert",
+        },
+        actions: [
+          { kind: "type", target: "search", text: "checkout drop", beat: 2 },
+          { kind: "click", target: "item:mobile", text: null, beat: 5 },
+          { kind: "highlight", target: "item:coupon", text: "Coupon bug since v2.14", beat: 7 },
+        ],
+        zoom: "item:mobile",
+      },
+    },
+    {
+      id: "s5",
+      type: "stat",
+      beats: 6,
+      transition: "cut",
+      vo: "One fix, shipped the same afternoon.",
+      props: { value: 23.4, decimals: 1, prefix: "+", suffix: "%", label: "checkout conversion after the fix" },
+    },
+    {
+      id: "s6",
+      type: "tagline",
+      beats: 6,
+      transition: "cut",
+      vo: null,
+      props: { text: "Stop guessing. Start shipping.", emphasis: "shipping" },
+    },
+    {
+      id: "s7",
+      type: "logo-outro",
+      beats: 6,
+      transition: "fade",
+      vo: null,
+      props: { url: "pulseboard.io" },
+    },
+  ],
+};
+
+export const FIXTURES = {
+  ledgerly,
+  "nimbus-ai": nimbusAi,
+  pulseboard,
+} as const satisfies Record<string, VideoSpec>;
+
+export type FixtureName = keyof typeof FIXTURES;
+export const FIXTURE_NAMES = Object.keys(FIXTURES) as FixtureName[];
+
+/** A deep copy of a fixture (safe to mutate). Throws on an unknown name. */
+export function getFixture(name: string): VideoSpec {
+  if (!(name in FIXTURES)) throw new Error(`unknown fixture "${name}"; use one of ${FIXTURE_NAMES.join(", ")}`);
+  return structuredClone(FIXTURES[name as FixtureName]);
+}

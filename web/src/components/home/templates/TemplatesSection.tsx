@@ -6,13 +6,16 @@ import CategoryBar from "./CategoryBar";
 import TemplateGrid, { TemplateWrap } from "./TemplateGrid";
 import MyVideos from "./MyVideos";
 import SavedEmpty from "./SavedEmpty";
-import { ALL_TILES, GALLERY, MY_VIDEO_ITEMS, type GalleryTile, type MyVideoItem } from "./data";
+import { ALL_TILES, GALLERY, MY_VIDEO_ITEMS, myVideoFromSummary, type GalleryTile, type MyVideoItem } from "./data";
+import { listProjects } from "@/lib/api";
 import type { Template, TemplateCategory } from "@/lib/types";
 
 export interface TemplatesSectionProps {
   onUseTemplate: (template: Template) => void;
   /** The scrolling element of the Home page, for sticky / scroll-spy behaviour */
   scrollRoot: React.RefObject<HTMLDivElement | null>;
+  /** Open a backend project from "My videos" */
+  onOpenProject?: (id: string) => void;
 }
 
 type TopTab = "templates" | "videos";
@@ -31,12 +34,25 @@ const SAVED_TILE_HEIGHT = 313;
 
 const CATEGORY_PILLS = GALLERY.map(({ id, label }) => ({ id, label }));
 
-export default function TemplatesSection({ onUseTemplate, scrollRoot }: TemplatesSectionProps) {
+export default function TemplatesSection({ onUseTemplate, scrollRoot, onOpenProject }: TemplatesSectionProps) {
   const [tab, setTab] = useState<TopTab>("templates");
   const [activeId, setActiveId] = useState<TemplateCategory>(GALLERY[0].id);
   const [savedOnly, setSavedOnly] = useState(false);
   const [savedIds, setSavedIds] = useState<Set<string>>(() => new Set());
   const [videos, setVideos] = useState<MyVideoItem[]>(MY_VIDEO_ITEMS);
+
+  // "My videos" lists the backend's projects when it is up; otherwise the demo list stays.
+  useEffect(() => {
+    let cancelled = false;
+    listProjects()
+      .then((rows) => {
+        if (!cancelled) setVideos(rows.map((r) => myVideoFromSummary(r, Date.now())));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const tabsRef = useRef<HTMLDivElement>(null);
   const headingRefs = useRef<Partial<Record<TemplateCategory, HTMLElement | null>>>({});
@@ -172,6 +188,7 @@ export default function TemplatesSection({ onUseTemplate, scrollRoot }: Template
       {tab === "videos" ? (
         <MyVideos
           videos={videos}
+          onOpen={(v) => v.projectId && onOpenProject?.(v.projectId)}
           onRename={(id, title) =>
             setVideos((list) => list.map((v) => (v.id === id ? { ...v, title } : v)))
           }

@@ -1,0 +1,1627 @@
+{
+  "title": "VideoSpec",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "number",
+      "enum": [
+        1
+      ]
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "template": {
+          "type": "string",
+          "enum": [
+            "saas-launch",
+            "custom"
+          ]
+        },
+        "concept": {
+          "type": "string",
+          "description": "One paragraph: the story idea."
+        },
+        "language": {
+          "type": "string"
+        },
+        "aspect": {
+          "type": "string",
+          "enum": [
+            "16:9",
+            "9:16",
+            "1:1"
+          ]
+        },
+        "resolution": {
+          "type": "string",
+          "enum": [
+            "720p",
+            "1080p"
+          ]
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Director's notes for the user: assumptions, shortened lines, change note. Never rendered."
+        }
+      },
+      "required": [
+        "title",
+        "template",
+        "concept",
+        "language",
+        "aspect",
+        "resolution",
+        "notes"
+      ],
+      "additionalProperties": false
+    },
+    "brand": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Product name shown on screen."
+        },
+        "tagline": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Display text only, e.g. ledgerly.app"
+        },
+        "logoAssetUrl": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Uploaded logo URL; null => generated wordmark."
+        },
+        "palette": {
+          "type": "object",
+          "properties": {
+            "bg": {
+              "type": "string",
+              "description": "Background"
+            },
+            "surface": {
+              "type": "string",
+              "description": "Cards, windows, panels"
+            },
+            "ink": {
+              "type": "string",
+              "description": "Primary text; contrast vs bg >= 7:1"
+            },
+            "muted": {
+              "type": "string",
+              "description": "Secondary text"
+            },
+            "accent": {
+              "type": "string",
+              "description": "The single brand accent; contrast vs bg >= 3:1"
+            },
+            "accent2": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional second stop for accent gradients, same hue family, or null"
+            }
+          },
+          "required": [
+            "bg",
+            "surface",
+            "ink",
+            "muted",
+            "accent",
+            "accent2"
+          ],
+          "additionalProperties": false
+        },
+        "fontDisplay": {
+          "type": "string",
+          "enum": [
+            "Inter",
+            "Inter Tight",
+            "Geist",
+            "Figtree",
+            "Sora"
+          ]
+        },
+        "fontText": {
+          "type": "string",
+          "enum": [
+            "Inter",
+            "Inter Tight",
+            "Geist",
+            "Figtree",
+            "Sora"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "tagline",
+        "url",
+        "logoAssetUrl",
+        "palette",
+        "fontDisplay",
+        "fontText"
+      ],
+      "additionalProperties": false
+    },
+    "style": {
+      "type": "object",
+      "properties": {
+        "preset": {
+          "type": "string",
+          "enum": [
+            "keynote-dark",
+            "minimal-light",
+            "playful",
+            "social-reel"
+          ]
+        },
+        "background": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "spotlight",
+            "grid",
+            "mesh"
+          ]
+        },
+        "motion": {
+          "type": "string",
+          "enum": [
+            "calm",
+            "punchy"
+          ]
+        },
+        "grain": {
+          "type": "boolean"
+        },
+        "captions": {
+          "type": "boolean",
+          "description": "Burn VO lines as captions."
+        }
+      },
+      "required": [
+        "preset",
+        "background",
+        "motion",
+        "grain",
+        "captions"
+      ],
+      "additionalProperties": false
+    },
+    "music": {
+      "type": "object",
+      "properties": {
+        "bpm": {
+          "type": "integer"
+        },
+        "mood": {
+          "type": "string",
+          "enum": [
+            "driving",
+            "uplifting",
+            "minimal",
+            "cinematic"
+          ]
+        },
+        "dropSceneId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Scene whose first frame carries the music drop (usually logo-reveal)."
+        }
+      },
+      "required": [
+        "bpm",
+        "mood",
+        "dropSceneId"
+      ],
+      "additionalProperties": false
+    },
+    "voiceover": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "none",
+            "upload",
+            "tts"
+          ]
+        },
+        "audioUrl": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "sarvam"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "voice": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "mode",
+        "audioUrl",
+        "provider",
+        "voice"
+      ],
+      "additionalProperties": false
+    },
+    "scenes": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Unique scene id: s1, s2, ..."
+              },
+              "beats": {
+                "type": "integer",
+                "description": "Length in beats (scene frames = beats * framesPerBeat)."
+              },
+              "transition": {
+                "type": "string",
+                "enum": [
+                  "cut",
+                  "fade",
+                  "rise",
+                  "zoom",
+                  "whip",
+                  "blur"
+                ],
+                "description": "Entry effect of this scene over its first ~10 frames."
+              },
+              "vo": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Voiceover line for this scene, or null. Must fit the scene length."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "hook"
+                ]
+              },
+              "props": {
+                "type": "object",
+                "properties": {
+                  "lines": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "1-3 short lines revealed word by word."
+                  },
+                  "style": {
+                    "type": "string",
+                    "enum": [
+                      "words",
+                      "stat"
+                    ]
+                  },
+                  "stat": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "value": {
+                            "type": "string",
+                            "description": "Big figure as text, e.g. \"9 days\" or \"31%\"."
+                          },
+                          "label": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "value",
+                          "label"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Required when style is stat, else null."
+                  }
+                },
+                "required": [
+                  "lines",
+                  "style",
+                  "stat"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "beats",
+              "transition",
+              "vo",
+              "type",
+              "props"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Unique scene id: s1, s2, ..."
+              },
+              "beats": {
+                "type": "integer",
+                "description": "Length in beats (scene frames = beats * framesPerBeat)."
+              },
+              "transition": {
+                "type": "string",
+                "enum": [
+                  "cut",
+                  "fade",
+                  "rise",
+                  "zoom",
+                  "whip",
+                  "blur"
+                ],
+                "description": "Entry effect of this scene over its first ~10 frames."
+              },
+              "vo": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Voiceover line for this scene, or null. Must fit the scene length."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "problem"
+                ]
+              },
+              "props": {
+                "type": "object",
+                "properties": {
+                  "headline": {
+                    "type": "string"
+                  },
+                  "pains": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "2-4 pain points shown as stacked cards/notifications."
+                  }
+                },
+                "required": [
+                  "headline",
+                  "pains"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "beats",
+              "transition",
+              "vo",
+              "type",
+              "props"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Unique scene id: s1, s2, ..."
+              },
+              "beats": {
+                "type": "integer",
+                "description": "Length in beats (scene frames = beats * framesPerBeat)."
+              },
+              "transition": {
+                "type": "string",
+                "enum": [
+                  "cut",
+                  "fade",
+                  "rise",
+                  "zoom",
+                  "whip",
+                  "blur"
+                ],
+                "description": "Entry effect of this scene over its first ~10 frames."
+              },
+              "vo": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Voiceover line for this scene, or null. Must fit the scene length."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "logo-reveal"
+                ]
+              },
+              "props": {
+                "type": "object",
+                "properties": {
+                  "tagline": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "tagline"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "beats",
+              "transition",
+              "vo",
+              "type",
+              "props"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Unique scene id: s1, s2, ..."
+              },
+              "beats": {
+                "type": "integer",
+                "description": "Length in beats (scene frames = beats * framesPerBeat)."
+              },
+              "transition": {
+                "type": "string",
+                "enum": [
+                  "cut",
+                  "fade",
+                  "rise",
+                  "zoom",
+                  "whip",
+                  "blur"
+                ],
+                "description": "Entry effect of this scene over its first ~10 frames."
+              },
+              "vo": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Voiceover line for this scene, or null. Must fit the scene length."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "prompt"
+                ]
+              },
+              "props": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Small label above the composer, e.g. \"Ask Ledgerly\"."
+                  },
+                  "text": {
+                    "type": "string",
+                    "description": "The prompt typed into the composer."
+                  },
+                  "submit": {
+                    "type": "string",
+                    "description": "Submit button label, e.g. \"Run\"."
+                  }
+                },
+                "required": [
+                  "label",
+                  "text",
+                  "submit"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "beats",
+              "transition",
+              "vo",
+              "type",
+              "props"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Unique scene id: s1, s2, ..."
+              },
+              "beats": {
+                "type": "integer",
+                "description": "Length in beats (scene frames = beats * framesPerBeat)."
+              },
+              "transition": {
+                "type": "string",
+                "enum": [
+                  "cut",
+                  "fade",
+                  "rise",
+                  "zoom",
+                  "whip",
+                  "blur"
+                ],
+                "description": "Entry effect of this scene over its first ~10 frames."
+              },
+              "vo": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Voiceover line for this scene, or null. Must fit the scene length."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "agent-working"
+                ]
+              },
+              "props": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "steps": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "3-5 steps that tick through in order."
+                  }
+                },
+                "required": [
+                  "title",
+                  "steps"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "beats",
+              "transition",
+              "vo",
+              "type",
+              "props"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Unique scene id: s1, s2, ..."
+              },
+              "beats": {
+                "type": "integer",
+                "description": "Length in beats (scene frames = beats * framesPerBeat)."
+              },
+              "transition": {
+                "type": "string",
+                "enum": [
+                  "cut",
+                  "fade",
+                  "rise",
+                  "zoom",
+                  "whip",
+                  "blur"
+                ],
+                "description": "Entry effect of this scene over its first ~10 frames."
+              },
+              "vo": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Voiceover line for this scene, or null. Must fit the scene length."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "ui-showcase"
+                ]
+              },
+              "props": {
+                "type": "object",
+                "properties": {
+                  "headline": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "screen": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "dashboard",
+                          "table",
+                          "chat",
+                          "editor",
+                          "kanban",
+                          "analytics"
+                        ]
+                      },
+                      "appName": {
+                        "type": "string",
+                        "description": "The product name shown in the window chrome."
+                      },
+                      "title": {
+                        "type": "string",
+                        "description": "Page or view title."
+                      },
+                      "nav": {
+                        "anyOf": [
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Sidebar items, max 6, or null for no sidebar."
+                      },
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "description": "Short slug, unique in this screen, e.g. \"aws\". Used by anchors item:<id>."
+                            },
+                            "label": {
+                              "type": "string",
+                              "description": "Row label, card title or chat message text."
+                            },
+                            "value": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Right-hand value (amount, owner, time) or null."
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "neutral",
+                                "good",
+                                "warn",
+                                "accent"
+                              ],
+                              "description": "Colour cue: good = green, warn = amber, accent = brand accent."
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "label",
+                            "value",
+                            "status"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "description": "2-8 rows, cards or messages."
+                      },
+                      "chart": {
+                        "anyOf": [
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "4-12 data points for analytics/dashboard, else null."
+                      },
+                      "primary": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Primary button label (anchor \"primary\"), or null."
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "appName",
+                      "title",
+                      "nav",
+                      "items",
+                      "chart",
+                      "primary"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "camera": {
+                    "type": "string",
+                    "enum": [
+                      "push",
+                      "pan",
+                      "tilt"
+                    ]
+                  }
+                },
+                "required": [
+                  "headline",
+                  "screen",
+                  "camera"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "beats",
+              "transition",
+              "vo",
+              "type",
+              "props"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Unique scene id: s1, s2, ..."
+              },
+              "beats": {
+                "type": "integer",
+                "description": "Length in beats (scene frames = beats * framesPerBeat)."
+              },
+              "transition": {
+                "type": "string",
+                "enum": [
+                  "cut",
+                  "fade",
+                  "rise",
+                  "zoom",
+                  "whip",
+                  "blur"
+                ],
+                "description": "Entry effect of this scene over its first ~10 frames."
+              },
+              "vo": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Voiceover line for this scene, or null. Must fit the scene length."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "feature-demo"
+                ]
+              },
+              "props": {
+                "type": "object",
+                "properties": {
+                  "headline": {
+                    "type": "string"
+                  },
+                  "screen": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "dashboard",
+                          "table",
+                          "chat",
+                          "editor",
+                          "kanban",
+                          "analytics"
+                        ]
+                      },
+                      "appName": {
+                        "type": "string",
+                        "description": "The product name shown in the window chrome."
+                      },
+                      "title": {
+                        "type": "string",
+                        "description": "Page or view title."
+                      },
+                      "nav": {
+                        "anyOf": [
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Sidebar items, max 6, or null for no sidebar."
+                      },
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "description": "Short slug, unique in this screen, e.g. \"aws\". Used by anchors item:<id>."
+                            },
+                            "label": {
+                              "type": "string",
+                              "description": "Row label, card title or chat message text."
+                            },
+                            "value": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Right-hand value (amount, owner, time) or null."
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "neutral",
+                                "good",
+                                "warn",
+                                "accent"
+                              ],
+                              "description": "Colour cue: good = green, warn = amber, accent = brand accent."
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "label",
+                            "value",
+                            "status"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "description": "2-8 rows, cards or messages."
+                      },
+                      "chart": {
+                        "anyOf": [
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "4-12 data points for analytics/dashboard, else null."
+                      },
+                      "primary": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Primary button label (anchor \"primary\"), or null."
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "appName",
+                      "title",
+                      "nav",
+                      "items",
+                      "chart",
+                      "primary"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "actions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "move",
+                            "click",
+                            "type",
+                            "highlight"
+                          ]
+                        },
+                        "target": {
+                          "type": "string",
+                          "description": "Anchor: primary | search | nav:<i> | item:<id>."
+                        },
+                        "text": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Text to type (type), callout label (highlight), else null."
+                        },
+                        "beat": {
+                          "type": "integer",
+                          "description": "Scene-local beat the action lands on. Strictly increasing."
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "target",
+                        "text",
+                        "beat"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "zoom": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Anchor to zoom-punch into on its action, or null."
+                  }
+                },
+                "required": [
+                  "headline",
+                  "screen",
+                  "actions",
+                  "zoom"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "beats",
+              "transition",
+              "vo",
+              "type",
+              "props"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Unique scene id: s1, s2, ..."
+              },
+              "beats": {
+                "type": "integer",
+                "description": "Length in beats (scene frames = beats * framesPerBeat)."
+              },
+              "transition": {
+                "type": "string",
+                "enum": [
+                  "cut",
+                  "fade",
+                  "rise",
+                  "zoom",
+                  "whip",
+                  "blur"
+                ],
+                "description": "Entry effect of this scene over its first ~10 frames."
+              },
+              "vo": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Voiceover line for this scene, or null. Must fit the scene length."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "feature-grid"
+                ]
+              },
+              "props": {
+                "type": "object",
+                "properties": {
+                  "headline": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "icon": {
+                          "type": "string",
+                          "enum": [
+                            "sparkles",
+                            "zap",
+                            "bot",
+                            "brain",
+                            "wand-sparkles",
+                            "rocket",
+                            "shield-check",
+                            "lock",
+                            "key-round",
+                            "chart-line",
+                            "chart-bar",
+                            "chart-pie",
+                            "trending-up",
+                            "gauge",
+                            "activity",
+                            "clock",
+                            "timer",
+                            "calendar",
+                            "bell",
+                            "mail",
+                            "message-square",
+                            "users",
+                            "file-text",
+                            "file-check",
+                            "receipt",
+                            "wallet",
+                            "credit-card",
+                            "landmark",
+                            "database",
+                            "cloud",
+                            "workflow",
+                            "layers",
+                            "layout-dashboard",
+                            "search",
+                            "filter",
+                            "link",
+                            "globe",
+                            "mic",
+                            "languages",
+                            "plug",
+                            "code",
+                            "list-checks",
+                            "target",
+                            "circle-check",
+                            "refresh-cw",
+                            "inbox"
+                          ]
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "body": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "icon",
+                        "title",
+                        "body"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "headline",
+                  "items"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "beats",
+              "transition",
+              "vo",
+              "type",
+              "props"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Unique scene id: s1, s2, ..."
+              },
+              "beats": {
+                "type": "integer",
+                "description": "Length in beats (scene frames = beats * framesPerBeat)."
+              },
+              "transition": {
+                "type": "string",
+                "enum": [
+                  "cut",
+                  "fade",
+                  "rise",
+                  "zoom",
+                  "whip",
+                  "blur"
+                ],
+                "description": "Entry effect of this scene over its first ~10 frames."
+              },
+              "vo": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Voiceover line for this scene, or null. Must fit the scene length."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "stat"
+                ]
+              },
+              "props": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "number",
+                    "description": "Final number the counter rolls up to."
+                  },
+                  "decimals": {
+                    "type": "integer"
+                  },
+                  "prefix": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "e.g. \"$\" or \"+\", or null."
+                  },
+                  "suffix": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "e.g. \"%\", \"x\", \" hrs\", or null."
+                  },
+                  "label": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "value",
+                  "decimals",
+                  "prefix",
+                  "suffix",
+                  "label"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "beats",
+              "transition",
+              "vo",
+              "type",
+              "props"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Unique scene id: s1, s2, ..."
+              },
+              "beats": {
+                "type": "integer",
+                "description": "Length in beats (scene frames = beats * framesPerBeat)."
+              },
+              "transition": {
+                "type": "string",
+                "enum": [
+                  "cut",
+                  "fade",
+                  "rise",
+                  "zoom",
+                  "whip",
+                  "blur"
+                ],
+                "description": "Entry effect of this scene over its first ~10 frames."
+              },
+              "vo": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Voiceover line for this scene, or null. Must fit the scene length."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "tagline"
+                ]
+              },
+              "props": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  },
+                  "emphasis": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "A word or short phrase that appears in text, set in the accent colour."
+                  }
+                },
+                "required": [
+                  "text",
+                  "emphasis"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "beats",
+              "transition",
+              "vo",
+              "type",
+              "props"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Unique scene id: s1, s2, ..."
+              },
+              "beats": {
+                "type": "integer",
+                "description": "Length in beats (scene frames = beats * framesPerBeat)."
+              },
+              "transition": {
+                "type": "string",
+                "enum": [
+                  "cut",
+                  "fade",
+                  "rise",
+                  "zoom",
+                  "whip",
+                  "blur"
+                ],
+                "description": "Entry effect of this scene over its first ~10 frames."
+              },
+              "vo": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Voiceover line for this scene, or null. Must fit the scene length."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "cta"
+                ]
+              },
+              "props": {
+                "type": "object",
+                "properties": {
+                  "headline": {
+                    "type": "string"
+                  },
+                  "button": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "headline",
+                  "button",
+                  "url"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "beats",
+              "transition",
+              "vo",
+              "type",
+              "props"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Unique scene id: s1, s2, ..."
+              },
+              "beats": {
+                "type": "integer",
+                "description": "Length in beats (scene frames = beats * framesPerBeat)."
+              },
+              "transition": {
+                "type": "string",
+                "enum": [
+                  "cut",
+                  "fade",
+                  "rise",
+                  "zoom",
+                  "whip",
+                  "blur"
+                ],
+                "description": "Entry effect of this scene over its first ~10 frames."
+              },
+              "vo": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Voiceover line for this scene, or null. Must fit the scene length."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "logo-outro"
+                ]
+              },
+              "props": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "url"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "id",
+              "beats",
+              "transition",
+              "vo",
+              "type",
+              "props"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "description": "6-14 scenes played back to back."
+    }
+  },
+  "required": [
+    "version",
+    "meta",
+    "brand",
+    "style",
+    "music",
+    "voiceover",
+    "scenes"
+  ],
+  "additionalProperties": false
+}

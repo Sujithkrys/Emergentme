@@ -70,8 +70,17 @@ export function RunHeader({
 }
 
 /** Summary row ("Explored 2 files, Ran 4 commands, …") that expands into the list of tool calls. */
-export function ToolGroup({ summary, steps }: { summary?: string; steps: ToolStep[] }) {
-  const [open, setOpen] = useState(false);
+export function ToolGroup({
+  summary,
+  steps,
+  defaultOpen = false,
+}: {
+  summary?: string;
+  steps: ToolStep[];
+  /** Start expanded (a run that is still in progress shows its steps as they arrive) */
+  defaultOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
   const label = summary || summarizeSteps(steps);
   // Like the reference, the collapsed group shows the icon of its most recent tool call.
   const LeadIcon = STEP_ICON[steps[steps.length - 1]?.kind ?? "skill"];

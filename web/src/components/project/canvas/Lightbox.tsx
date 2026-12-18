@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, Download, X } from "lucide-react";
 import MediaPlaceholder from "@/components/ui/MediaPlaceholder";
+import { downloadUrl } from "@/lib/api";
 import type { Media } from "@/lib/types";
 import { useToast } from "./shared";
 
@@ -54,7 +55,10 @@ export default function Lightbox({ items, index, onIndexChange, onClose }: Props
           <button
             type="button"
             aria-label="Download image"
-            onClick={() => notify(`Downloading ${item.name}…`)}
+            onClick={() => {
+              notify(`Downloading ${item.name}…`);
+              if (item.media.src) window.open(downloadUrl(item.media.src, item.name), "_blank", "noopener");
+            }}
             className="rounded-[8px] bg-white/15 p-[8px] text-white/85 transition-colors duration-200 hover:bg-white/25 hover:text-white"
           >
             <Download className="h-[20px] w-[20px]" strokeWidth={2} />
@@ -101,6 +105,7 @@ export default function Lightbox({ items, index, onIndexChange, onClose }: Props
             key={index}
             media={item.media}
             labelSize="xl"
+            controls
             className="h-full max-w-full rounded-[8px] shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25)]"
           >
             <div className="h-full" style={{ aspectRatio: item.aspect }} />

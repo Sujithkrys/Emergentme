@@ -12,7 +12,12 @@ export interface VideoSettings {
 
 export type ReferenceKind = "project" | "video" | "image" | "audio" | "url";
 
-/** A gradient-based stand-in for real media until generated assets exist. */
+export type MediaKind = "image" | "video";
+
+/**
+ * A piece of media. `gradient` is always drawn as the stand-in; when `src` is set the real
+ * image or video is drawn over it once it has loaded (and the gradient stays if it fails).
+ */
 export interface Media {
   /** CSS background value, e.g. a linear-gradient(...) */
   gradient: string;
@@ -20,6 +25,12 @@ export interface Media {
   label?: string;
   /** Aspect ratio as width / height, e.g. 9/16 */
   aspect?: number;
+  /** URL of the real image or video (from the backend). */
+  src?: string;
+  /** Poster image URL for a video. */
+  poster?: string;
+  /** What `src` points to. Defaults to "image" when `src` is set. */
+  kind?: MediaKind;
 }
 
 export type TemplateCategory =
@@ -138,9 +149,15 @@ export type ChatItem =
       timestamp: string;
     };
 
+export type ProjectStatus = "idle" | "working" | "error";
+
 export interface Project {
   id: string;
   title: string;
+  /** Pipeline state from the backend; mock projects leave it unset. */
+  status?: ProjectStatus;
+  /** Last pipeline error from the backend, if any. */
+  error?: string | null;
   credits: number;
   chat: ChatItem[];
   script: Script;

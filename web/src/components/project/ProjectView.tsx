@@ -5,10 +5,14 @@ import DirectorChat from "./chat/DirectorChat";
 import CanvasPanel from "./canvas/CanvasPanel";
 import CanvasNavCard from "./canvas/CanvasNavCard";
 import DetailsModal from "./canvas/DetailsModal";
+import { toast } from "@/components/shell/toast";
+import { sendMessage } from "@/lib/api";
 import type { CanvasSection, ChatItem, Project } from "@/lib/types";
 
 interface Props {
   project: Project;
+  /** true for backend projects: messages go to the director and updates arrive over SSE */
+  live?: boolean;
   onChange: (project: Project) => void;
 }
 
@@ -35,7 +39,7 @@ function mockReply(text: string): ChatItem[] {
   ];
 }
 
-export default function ProjectView({ project, onChange }: Props) {
+export default function ProjectView({ project, live = false, onChange }: Props) {
   const [canvasOpen, setCanvasOpen] = useState(false);
   const [section, setSection] = useState<CanvasSection>("script");
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -48,6 +52,25 @@ export default function ProjectView({ project, onChange }: Props) {
   const send = (text: string) => {
     const trimmed = text.trim();
     if (!trimmed) return;
+    if (live) {
+      // Show the message right away; the backend's reply (and SSE) then carries the real chat.
+      const before = project;
+      onChange({
+        ...project,
+        chat: [...project.chat, { id: nextId("u"), type: "user", text: trimmed, timestamp: "Just now" }],
+      });
+      sendMessage(project.id, trimmed)
+        .then(onChange)
+        .catch((err: unknown) => {
+          onChange(before);
+          toast(
+            err instanceof Error && err.message
+              ? `Your director couldn't take that message: ${err.message}`
+              : "Your director couldn't take that message. Try again.",
+          );
+        });
+      return;
+    }
     onChange({
       ...project,
       chat: [

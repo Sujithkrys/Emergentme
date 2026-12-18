@@ -10,10 +10,12 @@ interface Props {
   videos: MyVideoItem[];
   onRename: (id: string, title: string) => void;
   onDelete: (id: string) => void;
+  /** Play / open a video (backend videos open their project) */
+  onOpen?: (video: MyVideoItem) => void;
 }
 
 /** "My videos" tab: centred 768px list of rows with a ⋯ menu (Rename / Delete). */
-export default function MyVideos({ videos, onRename, onDelete }: Props) {
+export default function MyVideos({ videos, onRename, onDelete, onOpen }: Props) {
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
 
@@ -39,6 +41,7 @@ export default function MyVideos({ videos, onRename, onDelete }: Props) {
             video={v}
             menuOpen={menuFor === v.id}
             editing={editing === v.id}
+            onOpen={() => onOpen?.(v)}
             onToggleMenu={() => setMenuFor((cur) => (cur === v.id ? null : v.id))}
             onCloseMenu={() => setMenuFor(null)}
             onStartRename={() => {
@@ -70,10 +73,12 @@ interface RowProps {
   /** null = cancelled */
   onFinishRename: (title: string | null) => void;
   onDelete: () => void;
+  onOpen: () => void;
 }
 
 function VideoRow({
   video,
+  onOpen,
   menuOpen,
   editing,
   onToggleMenu,
@@ -115,6 +120,7 @@ function VideoRow({
         <button
           type="button"
           aria-label={`Play ${video.title}`}
+          onClick={onOpen}
           className="relative h-[112px] w-[180px] shrink-0 overflow-hidden rounded-[16px] bg-black"
         >
           <span className="absolute inset-0 transition-transform duration-300 ease-out group-hover:scale-[1.03]">

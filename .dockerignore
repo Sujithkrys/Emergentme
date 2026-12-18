@@ -1,0 +1,21 @@
+# Build context is the repo root (docker build -f backend/Dockerfile . / -f worker/Dockerfile .).
+# Never send secrets or local build output into an image.
+.env
+.env.*
+**/.env
+**/.env.*
+.git
+**/node_modules
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/.cache
+**/out
+**/dist
+**/.next
+renders
+storage
+supabase/.temp
+supabase/.branches
+web

@@ -133,6 +133,7 @@ export default function DirectorChat({ project, compact, onSend, onAnswer, onOpe
   };
 
   const buyCredits = openBuyCredits;
+  const working = project.status === "working";
   const outOfCredits = project.credits <= 0;
   const lastAgentBlock = blocks.length > 0 && blocks[blocks.length - 1].kind === "agent";
 
@@ -159,7 +160,12 @@ export default function DirectorChat({ project, compact, onSend, onAnswer, onOpe
                   timestamp={b.item.timestamp}
                 />
               ) : (
-                <AgentBlock key={b.id} run={b.run} defaultOpen={bi === blocks.length - 1}>
+                <AgentBlock
+                  key={b.id}
+                  run={b.run}
+                  defaultOpen={bi === blocks.length - 1}
+                  working={working && bi === blocks.length - 1}
+                >
                   {b.items.map(({ item, index }) => {
                     if (item.type === "agent-text") return <Markdown key={item.id} text={item.text} />;
                     if (item.type === "agent-question")
@@ -221,7 +227,18 @@ export default function DirectorChat({ project, compact, onSend, onAnswer, onOpe
 }
 
 /** A director turn. The newest turn starts expanded, like the reference. */
-function AgentBlock({ run, defaultOpen, children }: { run?: RunItem; defaultOpen: boolean; children: ReactNode }) {
+function AgentBlock({
+  run,
+  defaultOpen,
+  working = false,
+  children,
+}: {
+  run?: RunItem;
+  defaultOpen: boolean;
+  /** The backend is still running this turn: its tool steps are shown as they arrive */
+  working?: boolean;
+  children: ReactNode;
+}) {
   const [open, setOpen] = useState(defaultOpen);
   const hasTools = Boolean(run && run.steps.length > 0);
 
@@ -229,7 +246,7 @@ function AgentBlock({ run, defaultOpen, children }: { run?: RunItem; defaultOpen
     <div className="flex w-full flex-col items-stretch gap-4 self-start">
       {run && <RunHeader durationLabel={run.durationLabel} open={open} onToggle={() => setOpen((v) => !v)} />}
       {hasTools && <div aria-hidden className="h-0 w-full border-t-[0.8px] border-[#eff1f2]" />}
-      {run && hasTools && open && <ToolGroup summary={run.summary} steps={run.steps} />}
+      {run && hasTools && open && <ToolGroup summary={run.summary} steps={run.steps} defaultOpen={working} />}
       {children}
     </div>
   );

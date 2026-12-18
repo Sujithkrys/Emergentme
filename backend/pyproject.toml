@@ -1,0 +1,37 @@
+[project]
+name = "mintframe-backend"
+version = "0.1.0"
+description = "Mintframe API: FastAPI, director agent (Claude), render pipeline"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "anthropic>=2.20.0",
+    "fastapi>=0.168.0",
+    "httpx>=0.29.0",
+    "jsonschema>=4.26.0",
+    "pillow>=13.0.0",
+    "psycopg[binary,pool]>=3.3.10",
+    "pydantic>=2.14.4",
+    "python-dotenv>=1.2.4",
+    "sse-starlette>=3.8.0",
+    "uvicorn[standard]>=0.57.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.7",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 110
+target-version = "py313"
